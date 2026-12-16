@@ -129,7 +129,7 @@
     <!-- ========================================== -->
     <!-- LAYAR LOGIN (AKSES ADMIN & PEGAWAI)        -->
     <!-- ========================================== -->
-    <div id="login-screen" class="relative z-10 w-full max-w-[460px] min-h-screen bg-[#12100E]/92 backdrop-blur-md border-x border-[#221F1C] flex flex-col justify-between px-6 py-8">
+    <div id="login-screen" class="relative z-10 w-full max-w-[460px] md:max-w-[540px] min-h-screen bg-[#12100E]/92 backdrop-blur-md border-x border-[#221F1C] flex flex-col justify-between px-5 sm:px-8 py-8">
         <div>
             <!-- Widget Jam & Tanggal Real-Time -->
             <div class="flex items-center justify-between bg-[#1C1917]/90 border border-[#2C2824] rounded-2xl px-4 py-3 mb-6">
@@ -218,12 +218,12 @@
     <!-- ========================================== -->
     <!-- SHELL UTAMA APLIKASI                       -->
     <!-- ========================================== -->
-    <div id="app-shell" class="hidden relative z-10 w-full max-w-[460px] min-h-screen bg-[#12100E]/95 backdrop-blur-md border-x border-[#221F1C] flex flex-col justify-between pb-28">
+    <div id="app-shell" class="hidden relative z-10 w-full max-w-[460px] md:max-w-[760px] lg:max-w-[960px] min-h-screen bg-[#12100E]/95 backdrop-blur-md border-x border-[#221F1C] flex flex-col justify-between pb-28">
 
         <!-- ====================================== -->
         <!-- VIEW 1: BARANG                         -->
         <!-- ====================================== -->
-        <main id="view-items" class="px-5 pt-4 flex-1">
+        <main id="view-items" class="px-4 sm:px-6 lg:px-8 pt-4 flex-1">
             <!-- Header Top Bar -->
             <div class="flex items-center justify-between gap-2 mb-3">
                 <!-- Pemilih Unit Wilayah -->
@@ -397,7 +397,7 @@
             </div>
 
             <!-- Daftar Kartu Barang -->
-            <div id="items-list-container" class="space-y-3"></div>
+            <div id="items-list-container" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
 
             <!-- Kartu Tambah Beberapa Barang Sekaligus (Khusus Admin/Petugas) -->
             <div id="bulk-add-promo-card" onclick="openImportChoiceModal()" class="mt-4 bg-[#1C1917] hover:bg-[#221E1B] border border-[#282420] rounded-3xl p-4 flex items-center gap-3.5 cursor-pointer transition">
@@ -412,7 +412,7 @@
         </main>
 
         <!-- Panel Aksi Seleksi Massal -->
-        <div id="bulk-action-bar" class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 w-full max-w-[460px] bg-[#181512]/95 backdrop-blur-md border-t border-[#2E2924] px-5 pt-3 pb-4 z-30">
+        <div id="bulk-action-bar" class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 w-full max-w-[460px] md:max-w-[760px] lg:max-w-[960px] bg-[#181512]/95 backdrop-blur-md border-t border-[#2E2924] px-5 pt-3 pb-4 z-30">
             <div class="flex items-center justify-between text-[13px] mb-3">
                 <button onclick="toggleSelectAllItems()" id="btn-select-all-label" class="text-[#E8A864] font-semibold">Pilih semua (0)</button>
                 <span id="selected-count-label" class="text-textMuted">0 dipilih</span>
@@ -428,7 +428,7 @@
         <!-- ====================================== -->
         <!-- VIEW 2: PERMINTAAN BARANG              -->
         <!-- ====================================== -->
-        <main id="view-requests" class="hidden px-5 pt-5 flex-1">
+        <main id="view-requests" class="hidden px-4 sm:px-6 lg:px-8 pt-5 flex-1">
             <div class="flex items-center justify-between mb-2">
                 <h1 class="font-serif text-[34px] leading-none text-[#F4F1ED]">Permintaan</h1>
                 <button id="btn-new-request-header" onclick="openRequestModal()" class="px-4 py-2 rounded-full bg-[#46301C] hover:bg-[#593D24] text-[#E8A864] text-[12.5px] font-semibold flex items-center gap-1.5">
@@ -446,13 +446,13 @@
                 <button onclick="setRequestFilter('rejected')" id="req-tab-rejected" class="px-3.5 py-1.5 rounded-full text-[12px] font-semibold bg-[#1C1917] text-textMuted">Ditolak</button>
             </div>
 
-            <div id="requests-list-container" class="space-y-3"></div>
+            <div id="requests-list-container" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
         </main>
 
         <!-- ====================================== -->
         <!-- VIEW 3: AKTIVITAS (ADMIN/PETUGAS)      -->
         <!-- ====================================== -->
-        <main id="view-activities" class="hidden px-5 pt-5 flex-1">
+        <main id="view-activities" class="hidden px-4 sm:px-6 lg:px-8 pt-5 flex-1">
             <div class="flex items-center justify-between mb-4">
                 <h1 class="font-serif text-[34px] leading-none text-[#F4F1ED]">Aktivitas</h1>
                 <button onclick="openExportPrintModal()" class="w-10 h-10 rounded-full bg-[#1C1917] border border-[#2C2824] flex items-center justify-center text-[#E8A864]" title="Ekspor Aktivitas">
@@ -465,36 +465,43 @@
         <!-- ====================================== -->
         <!-- VIEW 4: PINDAI BARCODE (ADMIN/PETUGAS) -->
         <!-- ====================================== -->
-        <main id="view-scan" class="hidden px-5 pt-5 flex-1">
+        <main id="view-scan" class="hidden px-4 sm:px-6 lg:px-8 pt-5 flex-1">
             <h1 class="font-serif text-[34px] leading-none text-[#F4F1ED] mb-4">Pindai</h1>
 
             <!-- Switcher Tambah / Keluarkan -->
-            <div class="grid grid-cols-2 bg-[#262320] p-1 rounded-full mb-5">
-                <button id="scan-mode-in" onclick="setScanMode('in')" class="py-2 rounded-full text-[13px] font-semibold bg-[#524E4A] text-[#F4F1ED] transition">Tambah stok</button>
-                <button id="scan-mode-out" onclick="setScanMode('out')" class="py-2 rounded-full text-[13px] font-semibold text-textMuted transition">Keluarkan stok</button>
+            <div class="grid grid-cols-2 bg-[#262320] p-1 rounded-full mb-5 max-w-md">
+                <button id="scan-mode-in" onclick="setScanMode('in')" class="py-2.5 rounded-full text-[13px] font-semibold bg-[#524E4A] text-[#F4F1ED] transition">Tambah stok</button>
+                <button id="scan-mode-out" onclick="setScanMode('out')" class="py-2.5 rounded-full text-[13px] font-semibold text-textMuted transition">Keluarkan stok</button>
             </div>
 
-            <!-- Viewfinder Kamera Simulasi -->
-            <div class="relative w-full h-64 bg-black rounded-3xl border border-[#2C2824] overflow-hidden flex flex-col items-center justify-center mb-4">
-                <div class="scanner-laser"></div>
-                <div class="w-48 h-36 relative">
+            <!-- Viewfinder Kamera Live (HP & PC Webcam) -->
+            <div class="relative w-full max-w-xl h-72 sm:h-80 bg-black rounded-3xl border border-[#2C2824] overflow-hidden flex flex-col items-center justify-center mb-4">
+                <video id="camera-preview-video" autoplay playsinline muted class="hidden absolute inset-0 w-full h-full object-cover"></video>
+                <div class="scanner-laser z-10"></div>
+                <div class="w-48 h-36 relative z-10 pointer-events-none">
                     <span class="absolute top-0 left-0 w-7 h-7 border-t-4 border-l-4 border-[#E8A864] rounded-tl-xl"></span>
                     <span class="absolute top-0 right-0 w-7 h-7 border-t-4 border-r-4 border-[#E8A864] rounded-tr-xl"></span>
                     <span class="absolute bottom-0 left-0 w-7 h-7 border-b-4 border-l-4 border-[#E8A864] rounded-bl-xl"></span>
                     <span class="absolute bottom-0 right-0 w-7 h-7 border-b-4 border-r-4 border-[#E8A864] rounded-br-xl"></span>
                 </div>
-                <p class="text-[12.5px] text-[#D6CFC7] mt-4">Arahkan kamera ke kode batang</p>
+                <p id="camera-status-text" class="relative z-10 text-[12.5px] text-[#F4F1ED] bg-black/65 px-3.5 py-1 rounded-full mt-4">Ketuk "Aktifkan Kamera" untuk memindai</p>
             </div>
 
-            <button onclick="simulateRandomBarcodeScan()" class="w-full py-3.5 rounded-2xl bg-[#46301C] hover:bg-[#593D24] text-[#E8A864] font-semibold text-[14px] mb-4 transition">
-                Simulasi Pindai Cepat
-            </button>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-w-xl mb-4">
+                <button id="btn-toggle-camera" onclick="toggleLiveCamera()" class="w-full py-3.5 rounded-2xl bg-[#E8A864] hover:bg-[#f0b678] text-[#1C130B] font-semibold text-[14px] flex items-center justify-center gap-2 transition">
+                    <i data-lucide="camera" class="w-4 h-4"></i>
+                    <span id="btn-toggle-camera-label">Aktifkan Kamera</span>
+                </button>
+                <button onclick="simulateRandomBarcodeScan()" class="w-full py-3.5 rounded-2xl bg-[#46301C] hover:bg-[#593D24] text-[#E8A864] font-semibold text-[14px] transition">
+                    Simulasi Pindai Cepat
+                </button>
+            </div>
 
-            <!-- Input Manual Barcode -->
-            <div class="bg-[#1C1917] border border-[#282420] rounded-3xl p-4">
-                <label class="block text-[11px] uppercase tracking-wider text-textMuted font-semibold mb-2.5">Masukkan Kode Batang</label>
+            <!-- Input Manual Barcode / Scanner USB PC -->
+            <div class="bg-[#1C1917] border border-[#282420] rounded-3xl p-4 max-w-xl">
+                <label class="block text-[11px] uppercase tracking-wider text-textMuted font-semibold mb-2.5">Masukkan Kode Batang / Scanner USB</label>
                 <div class="flex gap-2">
-                    <input type="text" id="manual-barcode-input" placeholder="Kode batang (mis. CNR-001)" class="flex-1 bg-[#141210] border border-[#2E2924] rounded-2xl px-4 py-3 text-[14px] text-[#F4F1ED] outline-none">
+                    <input type="text" id="manual-barcode-input" onkeydown="if(event.key==='Enter'){event.preventDefault();submitManualBarcode();}" placeholder="Kode batang (mis. CNR-KEC-001)" class="flex-1 bg-[#141210] border border-[#2E2924] rounded-2xl px-4 py-3 text-[14px] text-[#F4F1ED] outline-none">
                     <button onclick="submitManualBarcode()" class="w-12 h-12 rounded-2xl bg-[#26221E] hover:bg-[#322C27] flex items-center justify-center text-[#E8A864]">
                         <i data-lucide="search" class="w-5 h-5"></i>
                     </button>
@@ -505,7 +512,7 @@
         <!-- ====================================== -->
         <!-- VIEW 5: LAPORAN (ADMIN & PEGAWAI)      -->
         <!-- ====================================== -->
-        <main id="view-reports" class="hidden px-5 pt-5 flex-1">
+        <main id="view-reports" class="hidden px-4 sm:px-6 lg:px-8 pt-5 flex-1">
             <div class="flex items-center justify-between mb-5">
                 <h1 class="font-serif text-[34px] leading-none text-[#F4F1ED]">Laporan</h1>
                 <button id="btn-report-export-top" onclick="openExportPrintModal()" class="w-10 h-10 rounded-full bg-[#1C1917] border border-[#2C2824] flex items-center justify-center text-[#E8A864]">
@@ -623,7 +630,7 @@
         <!-- ====================================== -->
         <!-- VIEW 6: PENGATURAN (ADMIN & PEGAWAI)   -->
         <!-- ====================================== -->
-        <main id="view-settings" class="hidden px-5 pt-5 flex-1">
+        <main id="view-settings" class="hidden px-4 sm:px-6 lg:px-8 pt-5 flex-1">
             <h1 class="font-serif text-[34px] leading-none text-[#F4F1ED] text-center mb-6">Pengaturan</h1>
 
             <!-- PENGATURAN KHUSUS PEGAWAI -->
@@ -735,7 +742,7 @@
         <!-- ====================================== -->
         <!-- BOTTOM FLOATING NAVIGATION BAR         -->
         <!-- ====================================== -->
-        <nav class="fixed bottom-4 left-1/2 -translate-x-1/2 w-[92%] max-w-[424px] bg-[#1F1C19]/95 backdrop-blur-md border border-[#322D28] rounded-full p-1.5 flex items-center justify-between shadow-2xl z-30">
+        <nav class="fixed bottom-4 left-1/2 -translate-x-1/2 w-[94%] max-w-[440px] md:max-w-[680px] bg-[#1F1C19]/95 backdrop-blur-md border border-[#322D28] rounded-full p-1.5 flex items-center justify-between shadow-2xl z-30">
             <button onclick="switchTab('items')" id="nav-btn-items" class="flex-1 py-2 rounded-full flex flex-col items-center gap-0.5 bg-[#38332E] text-[#E8A864] transition">
                 <i data-lucide="box" class="w-4 h-4"></i>
                 <span class="text-[10px] font-semibold">Barang</span>
@@ -809,12 +816,14 @@
             </div>
 
             <!-- Kartu Angka Besar -->
-            <div class="bg-[#1C1917] border border-[#282420] rounded-3xl p-6 mb-5 flex items-center justify-between">
+            <div class="bg-[#1C1917] border border-[#282420] rounded-3xl p-6 mb-5 flex items-center justify-between gap-3">
                 <div>
                     <p id="detail-item-qty" class="text-[44px] font-bold text-[#F4F1ED] leading-none">0</p>
                     <p id="detail-item-location" class="text-[11px] uppercase tracking-widest text-textMuted mt-2">RUANGAN PBJ</p>
                 </div>
-                <i data-lucide="box" class="w-20 h-20 text-[#2B2621]"></i>
+                <div id="detail-item-photo-box" class="w-20 h-20 rounded-2xl bg-[#26211C] border border-[#322D28] overflow-hidden flex items-center justify-center shrink-0">
+                    <i data-lucide="box" class="w-12 h-12 text-[#574D43]"></i>
+                </div>
             </div>
 
             <!-- 4 Tindakan Stok -->
@@ -932,7 +941,29 @@
 
             <form onsubmit="saveItemForm(event)" class="space-y-4">
                 <input type="hidden" id="form-item-id">
+                <input type="hidden" id="form-item-photo-data">
                 <div class="bg-[#1C1917] border border-[#282420] rounded-3xl p-4 space-y-3">
+                    <!-- Unggah / Ambil Foto Barang -->
+                    <div>
+                        <p class="text-[11px] uppercase tracking-wider text-textMuted font-semibold mb-2">Foto Barang (Tersinkron Otomatis)</p>
+                        <div class="flex items-center gap-3.5">
+                            <div id="form-photo-preview-box" class="w-20 h-20 rounded-2xl bg-[#141210] border border-[#2E2924] overflow-hidden flex items-center justify-center text-[#787069] shrink-0">
+                                <i data-lucide="image" class="w-7 h-7"></i>
+                            </div>
+                            <div class="flex-1 space-y-2">
+                                <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-[#46301C] hover:bg-[#593D24] text-[#E8A864] text-[12.5px] font-semibold cursor-pointer transition">
+                                    <i data-lucide="camera" class="w-4 h-4"></i>
+                                    <span>Pilih / Ambil Foto</span>
+                                    <input type="file" id="form-item-photo-input" accept="image/*" capture="environment" onchange="handleItemPhotoSelect(event)" class="hidden">
+                                </label>
+                                <div class="flex items-center gap-3">
+                                    <button type="button" id="btn-remove-item-photo" onclick="clearItemPhotoForm()" class="hidden text-[11.5px] text-red-400 hover:underline">Hapus foto</button>
+                                    <span id="form-photo-status" class="text-[11px] text-textMuted">JPG/PNG, otomatis dikompres</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
                     <input type="text" id="form-item-name" required placeholder="Nama barang (mis. Kertas HVS A4)" class="w-full bg-[#141210] border border-[#2E2924] rounded-2xl px-4 py-3 text-[14px] text-[#F4F1ED] outline-none">
                     <div class="grid grid-cols-2 gap-2.5">
                         <input type="number" step="any" id="form-item-qty" required placeholder="Jumlah awal" class="w-full bg-[#141210] border border-[#2E2924] rounded-2xl px-4 py-3 text-[14px] text-[#F4F1ED] outline-none">
@@ -1169,11 +1200,22 @@
 
         let supabaseClient = null;
         let supabaseRealtimeChannel = null;
-        let supabaseConfig = { url: '', anonKey: '', autoSync: true };
+        const DEFAULT_SUPABASE_CONFIG = {
+            url: 'https://PROJECT_ID_ANDA.supabase.co',
+            anonKey: 'ANON_PUBLIC_KEY_ANDA',
+            autoSync: true
+        };
+        let supabaseConfig = {
+            url: DEFAULT_SUPABASE_CONFIG.url,
+            anonKey: DEFAULT_SUPABASE_CONFIG.anonKey,
+            autoSync: DEFAULT_SUPABASE_CONFIG.autoSync
+        };
 
         // ==========================================
         // HELPER WORKSPACE & STORAGE
         // ==========================================
+        let dynamicAccounts = [];
+
         function getWorkspaceById(wsId) {
             return WORKSPACES.find(function (w) { return w.id === wsId; }) || WORKSPACES[0];
         }
@@ -1400,23 +1442,32 @@
                 if (raw) {
                     const parsed = JSON.parse(raw);
                     supabaseConfig = {
-                        url: parsed.url || '',
-                        anonKey: parsed.anonKey || '',
+                        url: parsed.url || DEFAULT_SUPABASE_CONFIG.url,
+                        anonKey: parsed.anonKey || DEFAULT_SUPABASE_CONFIG.anonKey,
                         autoSync: parsed.autoSync !== false
                     };
                 }
             } catch (e) {
-                supabaseConfig = { url: '', anonKey: '', autoSync: true };
+                supabaseConfig = {
+                    url: DEFAULT_SUPABASE_CONFIG.url,
+                    anonKey: DEFAULT_SUPABASE_CONFIG.anonKey,
+                    autoSync: DEFAULT_SUPABASE_CONFIG.autoSync
+                };
             }
+
+            const isPlaceholder = !supabaseConfig.url ||
+                !supabaseConfig.anonKey ||
+                supabaseConfig.url.includes('PROJECT_ID_ANDA') ||
+                supabaseConfig.anonKey.includes('ANON_PUBLIC_KEY_ANDA');
 
             const urlInput = document.getElementById('sb-url-input');
             const keyInput = document.getElementById('sb-key-input');
             const autoInput = document.getElementById('sb-autosync-toggle');
-            if (urlInput) urlInput.value = supabaseConfig.url;
-            if (keyInput) keyInput.value = supabaseConfig.anonKey;
+            if (urlInput) urlInput.value = isPlaceholder ? '' : supabaseConfig.url;
+            if (keyInput) keyInput.value = isPlaceholder ? '' : supabaseConfig.anonKey;
             if (autoInput) autoInput.checked = supabaseConfig.autoSync;
 
-            if (supabaseConfig.url && supabaseConfig.anonKey && window.supabase) {
+            if (!isPlaceholder && window.supabase) {
                 initSupabaseClient();
             } else {
                 updateSupabaseStatusUI('Tersinkron Lokal', false);
@@ -1465,6 +1516,48 @@
                 is_master_admin: ws.isMasterAdmin
             });
 
+            // Sinkronkan daftar akun bawaan unit (Admin/Petugas & Pegawai) ke tabel user_accounts
+            const defaultAccounts = WORKSPACES.flatMap(function (w) {
+                return [
+                    {
+                        id: 'acc-op-' + w.id,
+                        workspace_id: w.id,
+                        role: 'operator',
+                        full_name: w.defaultOperator,
+                        division: w.pbjLocation,
+                        pin: w.pin,
+                        is_master_admin: Boolean(w.isMasterAdmin),
+                        last_login_at: null
+                    },
+                    {
+                        id: 'acc-peg-' + w.id,
+                        workspace_id: w.id,
+                        role: 'pegawai',
+                        full_name: w.defaultPegawai,
+                        division: w.defaultDivision,
+                        pin: PEGAWAI_DEFAULT_PIN,
+                        is_master_admin: false,
+                        last_login_at: null
+                    }
+                ];
+            });
+            await supabaseClient.from('user_accounts').upsert(defaultAccounts, { onConflict: 'id', ignoreDuplicates: true });
+
+            if (state.session) {
+                const activeAccId = 'acc-' + state.session.role + '-' + state.session.workspaceId + '-' +
+                    state.session.operatorName.toLowerCase().replace(/[^a-z0-9]+/g, '_');
+                await supabaseClient.from('user_accounts').upsert({
+                    id: activeAccId,
+                    workspace_id: state.session.workspaceId,
+                    role: state.session.role,
+                    full_name: state.session.operatorName,
+                    division: state.session.division || ws.pbjLocation,
+                    pin: state.session.role === 'operator' ? getWorkspaceById(state.session.workspaceId).pin : PEGAWAI_DEFAULT_PIN,
+                    is_master_admin: Boolean(state.session.isMasterAdmin),
+                    last_login_at: new Date().toISOString()
+                });
+            }
+
             if (state.items.length > 0) {
                 const itemRows = state.items.map(function (it) {
                     return {
@@ -1478,6 +1571,7 @@
                         cost: Number(it.cost || 0),
                         low_stock_threshold: Number(it.lowStockThreshold || 0),
                         note: it.note || '',
+                        photo_url: it.photoUrl || '',
                         archived: Boolean(it.archived),
                         updated_at: new Date().toISOString()
                     };
@@ -1543,6 +1637,11 @@
 
         async function pullWorkspaceFromSupabase(wsId) {
             if (!supabaseClient) return;
+            const resAccounts = await supabaseClient.from('user_accounts').select('*');
+            if (!resAccounts.error && Array.isArray(resAccounts.data) && resAccounts.data.length > 0) {
+                dynamicAccounts = resAccounts.data;
+            }
+
             const resItems = await supabaseClient.from('items').select('*').eq('workspace_id', wsId);
             if (!resItems.error && Array.isArray(resItems.data)) {
                 if (resItems.data.length === 0 && state.items.length > 0) {
@@ -1561,6 +1660,7 @@
                             cost: Number(row.cost || 0),
                             lowStockThreshold: Number(row.low_stock_threshold || 0),
                             note: row.note || '',
+                            photoUrl: row.photo_url || '',
                             archived: Boolean(row.archived)
                         };
                     });
@@ -1613,6 +1713,9 @@
             }
             supabaseRealtimeChannel = supabaseClient
                 .channel('cinere-realtime-sync')
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'user_accounts' }, function () {
+                    pullWorkspaceFromSupabase(state.currentWorkspaceId).catch(function () {});
+                })
                 .on('postgres_changes', { event: '*', schema: 'public', table: 'items' }, function () {
                     pullWorkspaceFromSupabase(state.currentWorkspaceId).catch(function () {});
                 })
@@ -1695,8 +1798,13 @@
             const pinVal = (document.getElementById('login-pin-input').value || '').trim();
             const errBox = document.getElementById('login-error-box');
 
+            const matchedCloudAcc = dynamicAccounts.find(function (a) {
+                return a.workspace_id === ws.id &&
+                    a.role === state.loginRole &&
+                    a.pin === pinVal;
+            });
             const expectedPin = state.loginRole === 'operator' ? ws.pin : PEGAWAI_DEFAULT_PIN;
-            if (pinVal !== expectedPin) {
+            if (!matchedCloudAcc && pinVal !== expectedPin) {
                 errBox.textContent = state.loginRole === 'operator'
                     ? 'PIN akses unit tidak sesuai untuk ' + ws.shortName + '.'
                     : 'PIN akses pegawai tidak valid.';
@@ -1724,7 +1832,9 @@
             renderAll();
 
             if (supabaseClient && supabaseConfig.autoSync) {
-                pullWorkspaceFromSupabase(ws.id).catch(function () {});
+                pushWorkspaceToSupabase(ws.id)
+                    .then(function () { return pullWorkspaceFromSupabase(ws.id); })
+                    .catch(function () {});
             }
             showToast('Selamat datang, ' + state.session.operatorName);
         }
@@ -1816,6 +1926,9 @@
         // ==========================================
         function switchTab(tabName) {
             closeAllPopovers();
+            if (tabName !== 'scan' && cameraStream) {
+                stopLiveCamera();
+            }
             state.activeTab = tabName;
             const views = ['items', 'requests', 'activities', 'scan', 'reports', 'settings'];
             views.forEach(function (v) {
@@ -1836,15 +1949,99 @@
             if (tabName === 'items') renderItems();
             if (tabName === 'requests') renderRequests();
             if (tabName === 'activities') renderActivities();
+            if (tabName === 'scan') {
+                const bcInput = document.getElementById('manual-barcode-input');
+                if (bcInput) setTimeout(function () { bcInput.focus(); }, 150);
+            }
             if (tabName === 'reports') renderReports();
             if (window.lucide) window.lucide.createIcons();
         }
+        let cameraStream = null;
+        let barcodeScanTimer = null;
 
-        function closeAllPopovers() {
-            ['workspace-dropdown', 'filter-dropdown', 'saved-filter-dropdown', 'location-dropdown', 'notifications-panel'].forEach(function (id) {
-                const el = document.getElementById(id);
-                if (el) el.classList.add('hidden');
-            });
+        async function toggleLiveCamera() {
+            if (cameraStream) {
+                stopLiveCamera();
+                return;
+            }
+
+            const videoEl = document.getElementById('camera-preview-video');
+            const statusText = document.getElementById('camera-status-text');
+            const btnLabel = document.getElementById('btn-toggle-camera-label');
+
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                if (statusText) statusText.textContent = 'Browser/perangkat tidak mendukung akses kamera langsung';
+                showToast('Gunakan input kode batang atau Simulasi Pindai');
+                return;
+            }
+
+            try {
+                if (statusText) statusText.textContent = 'Meminta izin kamera perangkat...';
+                cameraStream = await navigator.mediaDevices.getUserMedia({
+                    video: { facingMode: { ideal: 'environment' } },
+                    audio: false
+                });
+                if (videoEl) {
+                    videoEl.srcObject = cameraStream;
+                    videoEl.classList.remove('hidden');
+                }
+                if (btnLabel) btnLabel.textContent = 'Matikan Kamera';
+                if (statusText) statusText.textContent = 'Kamera aktif • Arahkan ke barcode barang';
+
+                if ('BarcodeDetector' in window) {
+                    const detector = new window.BarcodeDetector({
+                        formats: ['code_128', 'code_39', 'ean_13', 'ean_8', 'qr_code', 'upc_a', 'upc_e']
+                    });
+                    barcodeScanTimer = setInterval(async function () {
+                        if (!videoEl || videoEl.readyState < 2) return;
+                        try {
+                            const codes = await detector.detect(videoEl);
+                            if (codes && codes.length > 0 && codes[0].rawValue) {
+                                const detectedCode = codes[0].rawValue.trim();
+                                stopLiveCamera();
+                                document.getElementById('manual-barcode-input').value = detectedCode;
+                                submitManualBarcode();
+                            }
+                        } catch (err) {}
+                    }, 550);
+                } else if (statusText) {
+                    statusText.textContent = 'Kamera aktif (ketik/scan USB jika deteksi otomatis tidak didukung)';
+                }
+            } catch (err) {
+                cameraStream = null;
+                if (statusText) statusText.textContent = 'Izin kamera ditolak atau tidak tersedia (pastikan HTTPS)';
+                showToast('Kamera tidak dapat diakses pada perangkat ini');
+            }
+        }
+
+        function stopLiveCamera() {
+            if (barcodeScanTimer) {
+                clearInterval(barcodeScanTimer);
+                barcodeScanTimer = null;
+            }
+            if (cameraStream) {
+                cameraStream.getTracks().forEach(function (t) { t.stop(); });
+                cameraStream = null;
+            }
+            const videoEl = document.getElementById('camera-preview-video');
+            const statusText = document.getElementById('camera-status-text');
+            const btnLabel = document.getElementById('btn-toggle-camera-label');
+            if (videoEl) {
+                videoEl.srcObject = null;
+                videoEl.classList.add('hidden');
+            }
+            if (btnLabel) btnLabel.textContent = 'Aktifkan Kamera';
+            if (statusText) statusText.textContent = 'Ketuk "Aktifkan Kamera" untuk memindai';
+        }
+
+        function setScanMode(mode) {
+            state.scanMode = mode;
+            document.getElementById('scan-mode-in').className = mode === 'in'
+                ? 'py-2.5 rounded-full text-[13px] font-semibold bg-[#524E4A] text-[#F4F1ED] transition'
+                : 'py-2.5 rounded-full text-[13px] font-semibold text-textMuted transition';
+            document.getElementById('scan-mode-out').className = mode === 'out'
+                ? 'py-2.5 rounded-full text-[13px] font-semibold bg-[#524E4A] text-[#F4F1ED] transition'
+                : 'py-2.5 rounded-full text-[13px] font-semibold text-textMuted transition';
         }
 
         function toggleDropdownMenu(id, event) {
@@ -2016,9 +2213,12 @@
                 return `<div class="flex items-center gap-2.5">
                     <div onclick="${isPegawai ? `openRequestModal('${item.id}')` : `openItemDetailModal('${item.id}')`}" class="flex-1 bg-[#1C1917] hover:bg-[#231F1C] border border-[#26221E] rounded-3xl p-4 flex items-center justify-between cursor-pointer transition min-w-0">
                         <div class="flex items-center gap-3.5 min-w-0">
-                            <div class="w-11 h-11 rounded-2xl bg-[#382515] flex items-center justify-center text-[#E8A864] shrink-0">
-                                <i data-lucide="box" class="w-5 h-5"></i>
-                            </div>
+                            ${item.photoUrl
+                                ? `<img src="${item.photoUrl}" alt="${item.name}" class="w-11 h-11 rounded-2xl object-cover border border-[#322D28] shrink-0">`
+                                : `<div class="w-11 h-11 rounded-2xl bg-[#382515] flex items-center justify-center text-[#E8A864] shrink-0">
+                                    <i data-lucide="box" class="w-5 h-5"></i>
+                                   </div>`
+                            }
                             <div class="min-w-0">
                                 <p class="text-[15px] font-medium text-[#F4F1ED] truncate">${item.name}</p>
                                 ${isLow ? `<span class="text-[11px] text-amber-400">Stok menipis</span>` : ''}
@@ -2178,6 +2378,12 @@
             document.getElementById('detail-item-title').textContent = item.name;
             document.getElementById('detail-item-qty').textContent = item.qty + ' ' + item.unit;
             document.getElementById('detail-item-location').textContent = (item.location || getCurrentWorkspace().pbjLocation).toUpperCase();
+            const photoBox = document.getElementById('detail-item-photo-box');
+            if (photoBox) {
+                photoBox.innerHTML = item.photoUrl
+                    ? `<img src="${item.photoUrl}" alt="${item.name}" class="w-full h-full object-cover">`
+                    : `<i data-lucide="box" class="w-12 h-12 text-[#574D43]"></i>`;
+            }
             document.getElementById('detail-spec-unit').textContent = item.unit;
             document.getElementById('detail-spec-barcode').textContent = item.barcode || '-';
             document.getElementById('detail-spec-cost').textContent = formatRupiah(item.cost);
@@ -2318,9 +2524,102 @@
         // ==========================================
         // FORM BARANG BARU / EDIT & TAMBAH MASSAL
         // ==========================================
+        function setFormPhotoPreview(photoUrl) {
+            const hiddenInput = document.getElementById('form-item-photo-data');
+            const previewBox = document.getElementById('form-photo-preview-box');
+            const removeBtn = document.getElementById('btn-remove-item-photo');
+            const statusEl = document.getElementById('form-photo-status');
+
+            if (hiddenInput) hiddenInput.value = photoUrl || '';
+            if (previewBox) {
+                previewBox.innerHTML = photoUrl
+                    ? `<img src="${photoUrl}" alt="Preview Foto" class="w-full h-full object-cover">`
+                    : `<i data-lucide="image" class="w-7 h-7"></i>`;
+            }
+            if (removeBtn) removeBtn.classList.toggle('hidden', !photoUrl);
+            if (statusEl) statusEl.textContent = photoUrl ? 'Siap disinkronkan ke database' : 'JPG/PNG, otomatis dikompres';
+            if (window.lucide) window.lucide.createIcons();
+        }
+
+        function clearItemPhotoForm() {
+            const fileInput = document.getElementById('form-item-photo-input');
+            if (fileInput) fileInput.value = '';
+            setFormPhotoPreview('');
+        }
+
+        function compressImageFileToDataURL(file, maxDim, quality) {
+            return new Promise(function (resolve, reject) {
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    const img = new Image();
+                    img.onload = function () {
+                        let w = img.width;
+                        let h = img.height;
+                        if (w > maxDim || h > maxDim) {
+                            if (w > h) {
+                                h = Math.round((h * maxDim) / w);
+                                w = maxDim;
+                            } else {
+                                w = Math.round((w * maxDim) / h);
+                                h = maxDim;
+                            }
+                        }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = w;
+                        canvas.height = h;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, w, h);
+                        resolve(canvas.toDataURL('image/jpeg', quality));
+                    };
+                    img.onerror = reject;
+                    img.src = e.target.result;
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function uploadPhotoToSupabaseStorageIfAvailable(dataUrl, itemId) {
+            if (!supabaseClient || !dataUrl || !dataUrl.startsWith('data:image/')) {
+                return dataUrl;
+            }
+            try {
+                const res = await fetch(dataUrl);
+                const blob = await res.blob();
+                const filePath = state.currentWorkspaceId + '/' + itemId + '_' + Date.now() + '.jpg';
+                const uploadRes = await supabaseClient.storage
+                    .from('item-photos')
+                    .upload(filePath, blob, { contentType: 'image/jpeg', upsert: true });
+                if (!uploadRes.error) {
+                    const pub = supabaseClient.storage.from('item-photos').getPublicUrl(filePath);
+                    if (pub && pub.data && pub.data.publicUrl) {
+                        return pub.data.publicUrl;
+                    }
+                }
+            } catch (e) {
+                // Fallback ke DataURL terkompresi di kolom photo_url
+            }
+            return dataUrl;
+        }
+
+        async function handleItemPhotoSelect(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const statusEl = document.getElementById('form-photo-status');
+            if (statusEl) statusEl.textContent = 'Mengompres foto...';
+            try {
+                const compressedDataUrl = await compressImageFileToDataURL(file, 640, 0.72);
+                setFormPhotoPreview(compressedDataUrl);
+            } catch (err) {
+                if (statusEl) statusEl.textContent = 'Gagal memproses gambar';
+                showToast('Gagal membaca file gambar');
+            }
+        }
+
         function openNewItemModal() {
             document.getElementById('item-form-title').textContent = 'Barang Baru';
             document.getElementById('form-item-id').value = '';
+            clearItemPhotoForm();
             document.getElementById('form-item-name').value = '';
             document.getElementById('form-item-qty').value = '';
             document.getElementById('form-item-unit').value = 'pcs';
@@ -2329,6 +2628,7 @@
             document.getElementById('form-item-cost').value = '';
             document.getElementById('form-item-threshold').value = '';
             document.getElementById('item-form-modal').classList.remove('hidden');
+            if (window.lucide) window.lucide.createIcons();
         }
 
         function openEditItemModal(itemId) {
@@ -2336,6 +2636,9 @@
             if (!item) return;
             document.getElementById('item-form-title').textContent = 'Edit Barang';
             document.getElementById('form-item-id').value = item.id;
+            const fileInput = document.getElementById('form-item-photo-input');
+            if (fileInput) fileInput.value = '';
+            setFormPhotoPreview(item.photoUrl || '');
             document.getElementById('form-item-name').value = item.name;
             document.getElementById('form-item-qty').value = item.qty;
             document.getElementById('form-item-unit').value = item.unit;
@@ -2344,15 +2647,18 @@
             document.getElementById('form-item-cost').value = item.cost || '';
             document.getElementById('form-item-threshold').value = item.lowStockThreshold || '';
             document.getElementById('item-form-modal').classList.remove('hidden');
+            if (window.lucide) window.lucide.createIcons();
         }
 
         function closeItemFormModal() {
             document.getElementById('item-form-modal').classList.add('hidden');
         }
 
-        function saveItemForm(event) {
+        async function saveItemForm(event) {
             event.preventDefault();
             const id = document.getElementById('form-item-id').value;
+            const targetItemId = id || ('itm-' + Date.now());
+            const rawPhotoData = document.getElementById('form-item-photo-data').value || '';
             const name = document.getElementById('form-item-name').value.trim();
             const qty = parseFloat(document.getElementById('form-item-qty').value) || 0;
             const unit = document.getElementById('form-item-unit').value.trim() || 'pcs';
@@ -2361,6 +2667,8 @@
             const cost = parseFloat(document.getElementById('form-item-cost').value) || 0;
             const threshold = parseFloat(document.getElementById('form-item-threshold').value) || 0;
             const ws = getCurrentWorkspace();
+
+            const finalPhotoUrl = await uploadPhotoToSupabaseStorageIfAvailable(rawPhotoData, targetItemId);
 
             if (id) {
                 const existing = state.items.find(function (i) { return i.id === id; });
@@ -2372,11 +2680,12 @@
                     existing.note = note;
                     existing.cost = cost;
                     existing.lowStockThreshold = threshold;
+                    existing.photoUrl = finalPhotoUrl;
                 }
-                showToast('Perubahan barang disimpan');
+                showToast('Perubahan barang & foto disimpan');
             } else {
                 const newItem = {
-                    id: 'itm-' + Date.now(),
+                    id: targetItemId,
                     name: name,
                     qty: qty,
                     unit: unit,
@@ -2385,6 +2694,7 @@
                     cost: cost,
                     lowStockThreshold: threshold,
                     note: note,
+                    photoUrl: finalPhotoUrl,
                     archived: false
                 };
                 state.items.unshift(newItem);
@@ -2396,7 +2706,7 @@
                     delta: qty,
                     location: ws.pbjLocation
                 });
-                showToast(name + ' ditambahkan');
+                showToast(name + ' & foto berhasil ditambahkan');
             }
 
             saveState();
