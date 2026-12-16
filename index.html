@@ -296,12 +296,12 @@
 
                 <div>
                     <label class="block text-[11px] uppercase tracking-wider text-textMuted font-semibold mb-1.5">Nama Petugas / Pegawai</label>
-                    <input type="text" id="login-operator-name" required placeholder="Masukkan nama lengkap..." class="w-full bg-[#1C1917] border border-[#2C2824] focus:border-[#E8A864] rounded-2xl px-4 py-3.5 text-[14px] text-[#F4F1ED] placeholder-[#787069] outline-none">
+                    <input type="text" id="login-operator-name" required autocomplete="off" placeholder="Ketik nama lengkap Anda..." class="w-full bg-[#1C1917] border border-[#2C2824] focus:border-[#E8A864] rounded-2xl px-4 py-3.5 text-[14px] text-[#F4F1ED] placeholder-[#787069] outline-none">
                 </div>
 
                 <div id="login-division-wrapper" class="hidden">
-                    <label class="block text-[11px] uppercase tracking-wider text-textMuted font-semibold mb-1.5">Seksi / Bagian Pemohon</label>
-                    <input type="text" id="login-division-name" placeholder="Contoh: Seksi Pemerintahan & Pelayanan" class="w-full bg-[#1C1917] border border-[#2C2824] focus:border-[#E8A864] rounded-2xl px-4 py-3.5 text-[14px] text-[#F4F1ED] placeholder-[#787069] outline-none">
+                    <label class="block text-[11px] uppercase tracking-wider text-textMuted font-semibold mb-1.5">Seksi / Bagian Pemohon (Terkunci Sesuai Unit)</label>
+                    <input type="text" id="login-division-name" readonly class="w-full bg-[#161311] border border-[#282420] rounded-2xl px-4 py-3.5 text-[14px] text-[#B8B0A7] cursor-not-allowed outline-none">
                 </div>
 
                 <div>
@@ -377,9 +377,14 @@
 
             <div class="pt-4 border-t border-[#221F1C] space-y-2.5">
                 <div class="bg-[#1C1917] border border-[#282420] rounded-2xl px-3.5 py-2.5">
-                    <p class="text-[10px] uppercase tracking-wider text-textMuted font-semibold">Mode Tampilan</p>
-                    <p class="text-[12px] text-[#F4F1ED] font-medium mt-0.5">Desktop / PC Browser</p>
+                    <p class="text-[10px] uppercase tracking-wider text-textMuted font-semibold">Akun Aktif</p>
+                    <p id="sidebar-active-user" class="text-[12.5px] text-[#F4F1ED] font-semibold truncate mt-0.5">-</p>
+                    <p id="sidebar-active-role" class="text-[11px] text-[#E8A864] truncate">-</p>
                 </div>
+                <button onclick="logoutUser()" class="interactive-icon-btn w-full px-3.5 py-2.5 rounded-2xl bg-red-950/50 hover:bg-red-900/60 border border-red-800/50 text-red-200 font-semibold text-[12.5px] flex items-center justify-center gap-2 transition">
+                    <i data-lucide="log-out" class="w-4 h-4"></i>
+                    <span>Keluar / Ganti Akun</span>
+                </button>
                 <p class="text-[11px] text-center text-[#8A827A]">&copy; DANPE | Kec. Cinere</p>
             </div>
         </aside>
@@ -1198,7 +1203,7 @@
 
                 <div>
                     <label class="block text-[11px] uppercase tracking-wider text-textMuted font-semibold mb-1">Seksi / Bagian Pemohon</label>
-                    <input type="text" id="req-division-input" required placeholder="Contoh: Seksi Pemerintahan & Pelayanan" class="w-full bg-[#1C1917] border border-[#2C2824] rounded-2xl px-4 py-3 text-[13.5px] text-[#F4F1ED] outline-none">
+                    <input type="text" id="req-division-input" readonly required class="w-full bg-[#161311] border border-[#282420] rounded-2xl px-4 py-3 text-[13.5px] text-[#B8B0A7] cursor-not-allowed outline-none">
                 </div>
 
                 <div>
@@ -1949,73 +1954,25 @@
             const nameInput = document.getElementById('login-operator-name');
             const divInput = document.getElementById('login-division-name');
 
-            if (state.loginRole === 'operator') {
-                nameInput.value = ws.defaultOperator;
-            } else {
-                nameInput.value = ws.defaultPegawai;
+            if (nameInput) {
+                nameInput.value = '';
+            }
+            if (divInput) {
                 divInput.value = ws.defaultDivision;
+                divInput.readOnly = true;
             }
             document.getElementById('login-error-box').classList.add('hidden');
         }
 
         function handleLoginSubmit(event) {
-            event.preventDefault();
-            const wsId = document.getElementById('login-workspace-select').value;
-            const ws = getWorkspaceById(wsId);
-            const nameVal = (document.getElementById('login-operator-name').value || '').trim();
-            const divVal = (document.getElementById('login-division-name').value || '').trim();
-            const pinVal = (document.getElementById('login-pin-input').value || '').trim();
-            const errBox = document.getElementById('login-error-box');
-
-            const matchedCloudAcc = dynamicAccounts.find(function (a) {
-                return a.workspace_id === ws.id &&
-                    a.role === state.loginRole &&
-                    a.pin === pinVal;
-            });
-            const expectedPin = state.loginRole === 'operator' ? ws.pin : PEGAWAI_DEFAULT_PIN;
-            if (!matchedCloudAcc && pinVal !== expectedPin) {
-                errBox.textContent = state.loginRole === 'operator'
-                    ? 'PIN akses unit tidak sesuai untuk ' + ws.shortName + '.'
-                    : 'PIN akses pegawai tidak valid.';
-                errBox.classList.remove('hidden');
-                return;
-            }
-
-            errBox.classList.add('hidden');
-            state.session = {
-                workspaceId: ws.id,
-                role: state.loginRole,
-                operatorName: nameVal || (state.loginRole === 'operator' ? ws.defaultOperator : ws.defaultPegawai),
-                division: divVal || ws.defaultDivision,
-                isMasterAdmin: state.loginRole === 'operator' && ws.isMasterAdmin
-            };
-
-            localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(state.session));
-            loadWorkspaceDatabase(ws.id);
-
-            document.getElementById('login-screen').classList.add('hidden');
-            document.getElementById('app-shell').classList.remove('hidden');
-
-            applyRolePermissionsUI();
-            switchTab('items');
-            renderAll();
-
-            if (supabaseClient && supabaseConfig.autoSync) {
-                pushWorkspaceToSupabase(ws.id)
-                    .then(function () { return pullWorkspaceFromSupabase(ws.id); })
-                    .catch(function () {});
-            }
-            showToast('Selamat datang, ' + state.session.operatorName);
-        }
-
-        function logoutUser() {
-            closeAllPopovers();
-            localStorage.removeItem(SESSION_STORAGE_KEY);
-            state.session = null;
+// ... existing code ... -->
             exitSelectionMode();
+            const nameInput = document.getElementById('login-operator-name');
+            if (nameInput) nameInput.value = '';
             document.getElementById('login-pin-input').value = '';
             document.getElementById('app-shell').classList.add('hidden');
             document.getElementById('login-screen').classList.remove('hidden');
+            onLoginWorkspaceChange();
             showToast('Anda telah keluar dari sesi');
         }
 
@@ -2028,6 +1985,15 @@
             document.getElementById('items-subtitle-unit').textContent = ws.pbjLocation;
             document.getElementById('dropdown-operator-name').textContent = state.session.operatorName;
             document.getElementById('dropdown-role-pill').textContent = isPegawai ? 'Pegawai' : (ws.isMasterAdmin ? 'Admin Kec.' : 'Petugas Kel.');
+
+            const sideUserEl = document.getElementById('sidebar-active-user');
+            const sideRoleEl = document.getElementById('sidebar-active-role');
+            if (sideUserEl) sideUserEl.textContent = state.session.operatorName;
+            if (sideRoleEl) {
+                sideRoleEl.textContent = isPegawai
+                    ? (state.session.division || ws.defaultDivision)
+                    : (ws.isMasterAdmin ? 'Admin • ' + ws.shortName : 'Petugas • ' + ws.shortName);
+            }
 
             // Kontrol visibilitas elemen Admin vs Pegawai
             document.getElementById('admin-top-pill').classList.toggle('hidden', isPegawai);
@@ -2986,7 +2952,11 @@
             onRequestItemSelectChange();
 
             document.getElementById('req-qty-input').value = '1';
-            document.getElementById('req-division-input').value = state.session ? state.session.division : '';
+            const reqDivInput = document.getElementById('req-division-input');
+            if (reqDivInput) {
+                reqDivInput.value = state.session ? (state.session.division || getCurrentWorkspace().defaultDivision) : getCurrentWorkspace().defaultDivision;
+                reqDivInput.readOnly = true;
+            }
             document.getElementById('req-note-input').value = '';
             document.getElementById('request-modal').classList.remove('hidden');
         }
