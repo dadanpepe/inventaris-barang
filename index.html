@@ -386,7 +386,13 @@
 
             <div class="pt-4 border-t border-[#221F1C] space-y-2.5">
                 <div class="bg-[#1C1917] border border-[#282420] rounded-2xl px-3.5 py-2.5">
-                    <p class="text-[10px] uppercase tracking-wider text-textMuted font-semibold">Akun Aktif</p>
+                    <div class="flex items-center justify-between">
+                        <p class="text-[10px] uppercase tracking-wider text-textMuted font-semibold">Akun Aktif</p>
+                        <button onclick="manualSyncNow()" class="flex items-center gap-1 text-[10px] text-[#E8A864] hover:underline" title="Sinkronkan Database PC & HP">
+                            <span id="sidebar-sync-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                            <span id="sidebar-sync-label">Tersinkron</span>
+                        </button>
+                    </div>
                     <p id="sidebar-active-user" class="text-[12.5px] text-[#F4F1ED] font-semibold truncate mt-0.5">-</p>
                     <p id="sidebar-active-role" class="text-[11px] text-[#E8A864] truncate">-</p>
                 </div>
@@ -1549,7 +1555,101 @@
                 return ws.defaultDivision;
             }
 
-            return ws.defaultDivision;
+            return dynamicAccounts.length > 0 ? 'Pegawai tidak terdaftar di unit ini' : ws.defaultDivision;
+        }
+
+        async function fetchAccountsForLogin() {
+            if (!supabaseClient) return;
+            try {
+                const res = await supabaseClient.from('user_accounts').select('*');
+                if (!res.error && Array.isArray(res.data)) {
+                    dynamicAccounts = res.data;
+                    onLoginNameInput();
+                }
+            } catch (e) {}
+        }
+
+        function onLoginNameInput() {
+            if (state.loginRole !== 'pegawai') return;
+            const wsId = document.getElementById('login-workspace-select').value;
+            const nameVal = (document.getElementById('login-operator-name').value || '').trim();
+            const divInput = document.getElementById('login-division-name');
+            if (!divInput) return;
+
+            if (nameVal.length > 0) {
+                divInput.value = resolveEmployeeDivisionByName(wsId, nameVal);
+                divInput.readOnly = true;
+            } else {
+                divInput.value = '';
+            }
+        }
+
+        async function handleLoginSubmit(event) {
+            event.preventDefault();
+            const wsId = document.getElementById('login-workspace-select').value;
+            const ws = getWorkspaceById(wsId);
+            const operatorName = (document.getElementById('login-operator-name').value || '').trim();
+            const pinVal = (document.getElementById('login-pin-input').value || '').trim();
+            const errBox = document.getElementById('login-error-box');
+
+            if (!operatorName) {
+                errBox.textContent = 'Silakan ketik Nama Petugas / Pegawai terlebih dahulu.';
+                errBox.classList.remove('hidden');
+                return;
+            }
+
+            if (supabaseClient && dynamicAccounts.length === 0) {
+                await fetchAccountsForLogin();
+            }
+
+            let expectedPin = state.loginRole === 'operator' ? ws.pin : PEGAWAI_DEFAULT_PIN;
+            const matchedAcc = dynamicAccounts.find(function (acc) {
+                return acc.workspace_id === wsId &&
+                    acc.role === state.loginRole &&
+                    (acc.full_name || '').trim().toLowerCase() === operatorName.toLowerCase();
+            });
+            if (matchedAcc && matchedAcc.pin) {
+                expectedPin = matchedAcc.pin;
+            }
+
+            if (pinVal !== expectedPin) {
+                errBox.textContent = state.loginRole === 'operator'
+                    ? 'PIN Akses Unit tidak sesuai untuk ' + ws.shortName + '.'
+                    : 'PIN Pegawai tidak sesuai.';
+                errBox.classList.remove('hidden');
+                return;
+            }
+
+            errBox.classList.add('hidden');
+            const lockedDivision = state.loginRole === 'pegawai'
+                ? ((matchedAcc && matchedAcc.division) ? matchedAcc.division : resolveEmployeeDivisionByName(wsId, operatorName))
+                : ws.pbjLocation;
+
+            state.session = {
+                accountId: matchedAcc ? matchedAcc.id : null,
+                workspaceId: wsId,
+                role: state.loginRole,
+                operatorName: matchedAcc ? matchedAcc.full_name : operatorName,
+                division: lockedDivision,
+                isMasterAdmin: state.loginRole === 'operator' && Boolean(matchedAcc ? matchedAcc.is_master_admin : ws.isMasterAdmin)
+            };
+
+            localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(state.session));
+            loadWorkspaceDatabase(wsId);
+
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('app-shell').classList.remove('hidden');
+
+            applyRolePermissionsUI();
+            switchTab('items');
+            renderAll();
+
+            if (supabaseClient && supabaseConfig.autoSync) {
+                await pullWorkspaceFromSupabase(wsId).catch(function () {});
+                pushWorkspaceToSupabase(wsId).catch(function () {});
+            }
+
+            showToast('Selamat datang, ' + state.session.operatorName);
         }
 
         function onLoginNameInput() {
@@ -3177,15 +3277,21 @@
         function setSyncIndicator(status, labelText) {
             const dot = document.getElementById('sync-status-dot');
             const lbl = document.getElementById('sync-status-label');
+            const sideDot = document.getElementById('sidebar-sync-dot');
+            const sideLbl = document.getElementById('sidebar-sync-label');
             const badge = document.getElementById('supabase-conn-badge');
+
+            const dotClass = status === 'ok'
+                ? 'w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse'
+                : (status === 'syncing' ? 'w-1.5 h-1.5 rounded-full bg-amber-400 animate-ping' : 'w-1.5 h-1.5 rounded-full bg-[#9A938C]');
+
             if (lbl) lbl.textContent = labelText;
-            if (dot) {
-                dot.className = status === 'ok'
-                    ? 'w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse'
-                    : (status === 'syncing' ? 'w-1.5 h-1.5 rounded-full bg-amber-400 animate-ping' : 'w-1.5 h-1.5 rounded-full bg-[#9A938C]');
-            }
+            if (dot) dot.className = dotClass;
+            if (sideLbl) sideLbl.textContent = labelText;
+            if (sideDot) sideDot.className = dotClass;
+
             if (badge) {
-                badge.textContent = status === 'ok' ? 'Terhubung (Supabase)' : (status === 'syncing' ? 'Menyinkronkan...' : 'Lokal (Offline)');
+                badge.textContent = status === 'ok' ? 'Terhubung (PC & HP Realtime)' : (status === 'syncing' ? 'Menyinkronkan...' : 'Lokal (Offline)');
                 badge.className = status === 'ok'
                     ? 'text-[10.5px] px-2.5 py-0.5 rounded-full bg-emerald-950/70 text-emerald-300 border border-emerald-700/40 font-semibold'
                     : 'text-[10.5px] px-2.5 py-0.5 rounded-full bg-[#26221E] text-textMuted font-semibold';
@@ -3270,14 +3376,19 @@
             });
 
             if (state.session && state.session.workspaceId === wsId) {
-                const accId = 'acc-' + state.session.role + '-' + wsId + '-' + state.session.operatorName.toLowerCase().replace(/[^a-z0-9]/g, '_');
+                const matchedExisting = dynamicAccounts.find(function (acc) {
+                    return acc.workspace_id === wsId &&
+                        acc.role === state.session.role &&
+                        (acc.full_name || '').trim().toLowerCase() === state.session.operatorName.toLowerCase();
+                });
+                const accId = state.session.accountId || (matchedExisting ? matchedExisting.id : ('acc-' + state.session.role + '-' + wsId + '-' + state.session.operatorName.toLowerCase().replace(/[^a-z0-9]/g, '_')));
                 await supabaseClient.from('user_accounts').upsert({
                     id: accId,
                     workspace_id: wsId,
                     role: state.session.role,
                     full_name: state.session.operatorName,
-                    division: state.session.division || ws.defaultDivision,
-                    pin: state.session.role === 'operator' ? ws.pin : PEGAWAI_DEFAULT_PIN,
+                    division: (matchedExisting && matchedExisting.division) ? matchedExisting.division : (state.session.division || ws.defaultDivision),
+                    pin: (matchedExisting && matchedExisting.pin) ? matchedExisting.pin : (state.session.role === 'operator' ? ws.pin : PEGAWAI_DEFAULT_PIN),
                     is_master_admin: Boolean(state.session.isMasterAdmin),
                     last_login_at: new Date().toISOString()
                 });
@@ -3378,22 +3489,26 @@
                 supabaseClient.from('notifications').select('*').eq('workspace_id', wsId).order('created_at', { ascending: false }).limit(40)
             ]);
 
-            if (!itemsRes.error && Array.isArray(itemsRes.data) && itemsRes.data.length > 0) {
-                state.items = itemsRes.data.map(function (row) {
-                    return {
-                        id: row.id,
-                        name: row.name,
-                        qty: Number(row.qty || 0),
-                        unit: row.unit || 'pcs',
-                        location: row.location,
-                        barcode: row.barcode || '',
-                        cost: Number(row.cost || 0),
-                        lowStockThreshold: Number(row.low_stock_threshold || 0),
-                        note: row.note || '',
-                        photoUrl: row.photo_url || '',
-                        archived: Boolean(row.archived)
-                    };
-                });
+            if (!itemsRes.error && Array.isArray(itemsRes.data)) {
+                if (itemsRes.data.length > 0) {
+                    state.items = itemsRes.data.map(function (row) {
+                        return {
+                            id: row.id,
+                            name: row.name,
+                            qty: Number(row.qty || 0),
+                            unit: row.unit || 'pcs',
+                            location: row.location,
+                            barcode: row.barcode || '',
+                            cost: Number(row.cost || 0),
+                            lowStockThreshold: Number(row.low_stock_threshold || 0),
+                            note: row.note || '',
+                            photoUrl: row.photo_url || '',
+                            archived: Boolean(row.archived)
+                        };
+                    });
+                } else if (state.items.length > 0) {
+                    await pushWorkspaceToSupabase(wsId);
+                }
             }
 
             if (!reqRes.error && Array.isArray(reqRes.data)) {
@@ -3464,62 +3579,74 @@
             }
             supabaseRealtimeChannel = supabaseClient
                 .channel('cinere-realtime-sync')
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'user_accounts' }, function () {
+                    pullWorkspaceFromSupabase(state.currentWorkspaceId).catch(function () {});
+                })
                 .on('postgres_changes', { event: '*', schema: 'public', table: 'items' }, function () {
                     pullWorkspaceFromSupabase(state.currentWorkspaceId).catch(function () {});
                 })
                 .on('postgres_changes', { event: '*', schema: 'public', table: 'item_requests' }, function () {
                     pullWorkspaceFromSupabase(state.currentWorkspaceId).catch(function () {});
                 })
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'activities' }, function () {
+                    pullWorkspaceFromSupabase(state.currentWorkspaceId).catch(function () {});
+                })
                 .on('postgres_changes', { event: '*', schema: 'public', table: 'notifications' }, function () {
                     pullWorkspaceFromSupabase(state.currentWorkspaceId).catch(function () {});
                 })
-                .subscribe();
+                .subscribe(function (status) {
+                    if (status === 'SUBSCRIBED') {
+                        setSyncIndicator('ok', 'Tersinkron');
+                    }
+                });
         }
+
+        // Sinkronisasi otomatis saat tab browser/HP dibuka kembali atau berpindah antar-tab
+        document.addEventListener('visibilitychange', function () {
+            if (document.visibilityState === 'visible' && supabaseClient && supabaseConfig.autoSync) {
+                pullWorkspaceFromSupabase(state.currentWorkspaceId).catch(function () {});
+            }
+        });
+
+        window.addEventListener('storage', function (e) {
+            if (e.key === getWorkspaceDbKey(state.currentWorkspaceId) && e.newValue) {
+                loadWorkspaceDatabase(state.currentWorkspaceId);
+                renderAll();
+            }
+        });
 
         window.manualSyncNow = async function () {
             if (!supabaseClient) {
-                showToast('Data tersimpan secara lokal (atur URL & Key Supabase di Pengaturan)');
+                showToast('Hubungkan Project URL & Key Supabase di Pengaturan');
                 return;
             }
             try {
                 await pushWorkspaceToSupabase(state.currentWorkspaceId);
                 await pullWorkspaceFromSupabase(state.currentWorkspaceId);
-                showToast('Sinkronisasi Supabase berhasil');
+                showToast('Sinkronisasi PC & HP selesai');
             } catch (err) {
                 setSyncIndicator('local', 'Gagal Sync');
                 showToast('Gagal menyinkronkan ke Supabase');
             }
         };
 
-        // ==========================================
-        // RENDER SEMUA & INISIALISASI APLIKASI
-        // ==========================================
         function renderAll() {
             renderItems();
             renderRequests();
             renderActivities();
             renderReports();
             updateBadgesAndNotificationsUI();
-            if (window.lucide) window.lucide.createIcons();
+            if (window.lucide && typeof window.lucide.createIcons === 'function') {
+                window.lucide.createIcons();
+            }
         }
 
         function initApp() {
             initLiveOfficeBackground();
             startLoginClock();
-            setLoginRole('operator');
             loadSupabaseConfig();
-
-            WORKSPACES.forEach(function (ws) {
-                const raw = localStorage.getItem(getWorkspaceDbKey(ws.id));
-                if (raw) {
-                    try {
-                        updateGlobalMasterRegistry(ws.id, JSON.parse(raw));
-                    } catch (e) {
-                        // Abaikan data korup
-                    }
-                }
-            });
-
+            loadWorkspaceDatabase(state.currentWorkspaceId);
+            fetchAccountsForLogin();
             const savedSession = localStorage.getItem(SESSION_STORAGE_KEY);
             if (savedSession) {
                 try {
