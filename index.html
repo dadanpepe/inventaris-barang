@@ -93,26 +93,134 @@
 
         /* Background Live Animasi Pengadaan Kantor */
         @keyframes floatProcurement {
-            0% { transform: translateY(105vh) rotate(0deg) scale(0.92); opacity: 0; }
-            12% { opacity: 0.16; }
-            85% { opacity: 0.14; }
-            100% { transform: translateY(-15vh) rotate(14deg) scale(1.06); opacity: 0; }
+            0% { transform: translateY(105vh) translateX(0px) rotate(-6deg) scale(0.9); opacity: 0; }
+            12% { opacity: 0.22; }
+            50% { transform: translateY(45vh) translateX(18px) rotate(6deg) scale(1); opacity: 0.26; }
+            85% { opacity: 0.18; }
+            100% { transform: translateY(-15vh) translateX(-12px) rotate(16deg) scale(1.08); opacity: 0; }
         }
         @keyframes ambientPulse {
-            0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.24; }
-            50% { transform: translate(24px, -18px) scale(1.08); opacity: 0.36; }
+            0%, 100% { transform: translate(0, 0) scale(1); opacity: 0.28; }
+            50% { transform: translate(32px, -24px) scale(1.12); opacity: 0.44; }
+        }
+        @keyframes gridDrift {
+            0% { background-position: 0px 0px; }
+            100% { background-position: 48px 48px; }
+        }
+        @keyframes beamSweep {
+            0%, 100% { transform: translateX(-18%) rotate(-12deg); opacity: 0.14; }
+            50% { transform: translateX(18%) rotate(-8deg); opacity: 0.26; }
+        }
+        .animated-bg-grid {
+            background-image:
+                linear-gradient(to right, rgba(232, 168, 100, 0.045) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(232, 168, 100, 0.045) 1px, transparent 1px);
+            background-size: 48px 48px;
+            animation: gridDrift 22s linear infinite;
+            mask-image: radial-gradient(ellipse at center, black 35%, transparent 85%);
+            -webkit-mask-image: radial-gradient(ellipse at center, black 35%, transparent 85%);
+        }
+        .animated-bg-beam {
+            background: linear-gradient(90deg, transparent, rgba(232, 168, 100, 0.09), transparent);
+            animation: beamSweep 14s ease-in-out infinite;
         }
         .ambient-orb {
-            animation: ambientPulse 12s ease-in-out infinite;
+            animation: ambientPulse 11s ease-in-out infinite;
         }
         .procurement-float-item {
             position: absolute;
             bottom: -60px;
             color: #E8A864;
+            filter: drop-shadow(0 0 8px rgba(232, 168, 100, 0.25));
             pointer-events: none;
             animation-name: floatProcurement;
-            animation-timing-function: linear;
+            animation-timing-function: ease-in-out;
             animation-iteration-count: infinite;
+        }
+
+        /* Animasi Halus Ikon, Kartu, & Interaksi UI */
+        @keyframes iconFloatGentle {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-3px) rotate(3deg); }
+        }
+        @keyframes bellRing {
+            0%, 100% { transform: rotate(0deg); }
+            15% { transform: rotate(14deg); }
+            30% { transform: rotate(-12deg); }
+            45% { transform: rotate(9deg); }
+            60% { transform: rotate(-6deg); }
+            75% { transform: rotate(3deg); }
+        }
+        @keyframes cardStaggerUp {
+            from { opacity: 0; transform: translateY(10px) scale(0.985); }
+            to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        @keyframes shimmerSweep {
+            0% { transform: translateX(-120%); }
+            100% { transform: translateX(220%); }
+        }
+        @keyframes viewSlideIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .icon-float-gentle {
+            animation: iconFloatGentle 3.6s ease-in-out infinite;
+        }
+        .bell-has-unread svg,
+        #btn-notif-bell:hover svg {
+            animation: bellRing 0.9s ease-in-out;
+        }
+        .bell-has-unread {
+            animation: bellRing 3.2s ease-in-out infinite;
+        }
+        .card-stagger {
+            opacity: 0;
+            animation: cardStaggerUp 0.34s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .view-enter {
+            animation: viewSlideIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+        .interactive-icon-btn {
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.2s ease, border-color 0.2s ease;
+        }
+        .interactive-icon-btn:hover {
+            transform: translateY(-1.5px) scale(1.04);
+        }
+        .interactive-icon-btn:active {
+            transform: scale(0.94);
+        }
+        .interactive-icon-btn:hover svg {
+            transform: scale(1.12);
+            transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .item-card-hover {
+            transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.2s ease, border-color 0.2s ease, box-shadow 0.22s ease;
+        }
+        .item-card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 24px -10px rgba(232, 168, 100, 0.16);
+        }
+        .item-card-hover:hover .item-icon-box svg {
+            transform: scale(1.12) rotate(-4deg);
+            transition: transform 0.24s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .btn-shimmer {
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-shimmer::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 45%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+            transform: translateX(-120%);
+        }
+        .btn-shimmer:hover::after {
+            animation: shimmerSweep 0.85s ease forwards;
         }
     </style>
 </head>
@@ -120,16 +228,18 @@
 
     <!-- Background Live Animasi Barang Pengadaan Kantor -->
     <div id="live-procurement-bg" class="fixed inset-0 pointer-events-none overflow-hidden z-0">
-        <div class="ambient-orb absolute -top-24 -left-24 w-96 h-96 rounded-full bg-[#E8A864]/10 blur-3xl"></div>
-        <div class="ambient-orb absolute top-1/3 -right-28 w-[28rem] h-[28rem] rounded-full bg-[#8A5422]/15 blur-3xl" style="animation-delay: -5s;"></div>
-        <div class="ambient-orb absolute -bottom-24 left-1/4 w-96 h-96 rounded-full bg-[#E8A864]/10 blur-3xl" style="animation-delay: -9s;"></div>
+        <div class="animated-bg-grid absolute inset-0"></div>
+        <div class="animated-bg-beam absolute -inset-x-1/4 top-1/4 h-64 blur-2xl"></div>
+        <div class="ambient-orb absolute -top-24 -left-24 w-96 h-96 rounded-full bg-[#E8A864]/15 blur-3xl"></div>
+        <div class="ambient-orb absolute top-1/3 -right-28 w-[28rem] h-[28rem] rounded-full bg-[#8A5422]/20 blur-3xl" style="animation-delay: -4s;"></div>
+        <div class="ambient-orb absolute -bottom-24 left-1/4 w-96 h-96 rounded-full bg-[#E8A864]/15 blur-3xl" style="animation-delay: -8s;"></div>
         <div id="live-procurement-particles" class="absolute inset-0"></div>
     </div>
 
     <!-- ========================================== -->
     <!-- LAYAR LOGIN (AKSES ADMIN & PEGAWAI)        -->
     <!-- ========================================== -->
-    <div id="login-screen" class="relative z-10 w-full max-w-[460px] md:max-w-[540px] min-h-screen bg-[#12100E]/92 backdrop-blur-md border-x border-[#221F1C] flex flex-col justify-between px-5 sm:px-8 py-8">
+    <div id="login-screen" class="relative z-10 w-full max-w-[460px] md:max-w-[540px] min-h-screen md:min-h-0 md:my-10 md:rounded-[32px] md:border md:border-[#2C2824] md:shadow-2xl bg-[#12100E]/92 backdrop-blur-md border-x border-[#221F1C] flex flex-col justify-between px-5 sm:px-8 py-8">
         <div>
             <!-- Widget Jam & Tanggal Real-Time -->
             <div class="flex items-center justify-between bg-[#1C1917]/90 border border-[#2C2824] rounded-2xl px-4 py-3 mb-6">
@@ -145,7 +255,7 @@
 
             <!-- Logo & Judul -->
             <div class="flex items-center gap-3 mb-5">
-                <div class="w-12 h-12 rounded-2xl bg-[#3C2817] border border-[#E8A864]/30 flex items-center justify-center text-[#E8A864]">
+                <div class="w-12 h-12 rounded-2xl bg-[#3C2817] border border-[#E8A864]/30 flex items-center justify-center text-[#E8A864] icon-float-gentle shadow-lg shadow-[#E8A864]/10">
                     <i data-lucide="package-check" class="w-6 h-6"></i>
                 </div>
                 <div>
@@ -201,7 +311,7 @@
 
                 <div id="login-error-box" class="hidden bg-red-950/60 border border-red-700/60 text-red-200 text-[12.5px] px-4 py-3 rounded-2xl"></div>
 
-                <button type="submit" class="w-full py-3.5 rounded-2xl bg-[#E8A864] hover:bg-[#f0b678] active:scale-[0.99] text-[#1C130B] font-semibold text-[15px] transition-all shadow-lg">
+                <button type="submit" class="btn-shimmer w-full py-3.5 rounded-2xl bg-[#E8A864] hover:bg-[#f0b678] active:scale-[0.98] text-[#1C130B] font-semibold text-[15px] transition-all shadow-lg">
                     Masuk
                 </button>
             </form>
@@ -218,12 +328,69 @@
     <!-- ========================================== -->
     <!-- SHELL UTAMA APLIKASI                       -->
     <!-- ========================================== -->
-    <div id="app-shell" class="hidden relative z-10 w-full max-w-[460px] md:max-w-[760px] lg:max-w-[960px] min-h-screen bg-[#12100E]/95 backdrop-blur-md border-x border-[#221F1C] flex flex-col justify-between pb-28">
+    <div id="app-shell" class="hidden relative z-10 w-full max-w-[460px] md:max-w-[1160px] min-h-screen bg-[#12100E]/95 backdrop-blur-md border-x border-[#221F1C] flex flex-col md:flex-row justify-between pb-28 md:pb-8">
+
+        <!-- SIDEBAR NAVIGASI KHUSUS PC / DESKTOP -->
+        <aside class="hidden md:flex md:w-64 lg:w-72 shrink-0 flex-col justify-between border-r border-[#221F1C] bg-[#161310]/85 p-5 sticky top-0 h-screen">
+            <div>
+                <div class="flex items-center gap-3 px-2 mb-6">
+                    <div class="w-10 h-10 rounded-2xl bg-[#3C2817] border border-[#E8A864]/30 flex items-center justify-center text-[#E8A864] icon-float-gentle">
+                        <i data-lucide="package-check" class="w-5 h-5"></i>
+                    </div>
+                    <div>
+                        <span class="text-[10px] uppercase tracking-widest text-[#E8A864] font-semibold">Kec. Cinere</span>
+                        <h2 class="font-serif text-[20px] leading-none text-[#F4F1ED]">Inventaris PBJ</h2>
+                    </div>
+                </div>
+
+                <p class="px-3 text-[10px] uppercase tracking-wider text-textMuted font-semibold mb-2">Menu Utama</p>
+                <div class="space-y-1.5">
+                    <button onclick="switchTab('items')" id="side-btn-items" class="interactive-icon-btn w-full px-3.5 py-3 rounded-2xl flex items-center gap-3 bg-[#38332E] text-[#E8A864] font-semibold text-[13.5px] transition">
+                        <i data-lucide="box" class="w-4 h-4"></i>
+                        <span>Barang & Stok</span>
+                    </button>
+                    <button onclick="switchTab('requests')" id="side-btn-requests" class="interactive-icon-btn w-full px-3.5 py-3 rounded-2xl flex items-center justify-between text-[#D6CFC7] hover:bg-[#1F1C19] font-medium text-[13.5px] transition">
+                        <span class="flex items-center gap-3">
+                            <i data-lucide="clipboard-list" class="w-4 h-4"></i>
+                            <span>Permintaan</span>
+                        </span>
+                        <span id="side-request-badge" class="hidden min-w-[20px] h-[20px] px-1.5 rounded-full bg-[#E8A864] text-[#1C130B] text-[10.5px] font-bold flex items-center justify-center">0</span>
+                    </button>
+                    <button onclick="switchTab('activities')" id="side-btn-activities" class="interactive-icon-btn w-full px-3.5 py-3 rounded-2xl flex items-center gap-3 text-[#D6CFC7] hover:bg-[#1F1C19] font-medium text-[13.5px] transition">
+                        <i data-lucide="history" class="w-4 h-4"></i>
+                        <span>Riwayat Aktivitas</span>
+                    </button>
+                    <button onclick="switchTab('scan')" id="side-btn-scan" class="interactive-icon-btn w-full px-3.5 py-3 rounded-2xl flex items-center gap-3 text-[#D6CFC7] hover:bg-[#1F1C19] font-medium text-[13.5px] transition">
+                        <i data-lucide="scan-barcode" class="w-4 h-4"></i>
+                        <span>Pindai Barcode</span>
+                    </button>
+                    <button onclick="switchTab('reports')" id="side-btn-reports" class="interactive-icon-btn w-full px-3.5 py-3 rounded-2xl flex items-center gap-3 text-[#D6CFC7] hover:bg-[#1F1C19] font-medium text-[13.5px] transition">
+                        <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+                        <span>Laporan & Rekap</span>
+                    </button>
+                    <button onclick="switchTab('settings')" id="side-btn-settings" class="interactive-icon-btn w-full px-3.5 py-3 rounded-2xl flex items-center gap-3 text-[#D6CFC7] hover:bg-[#1F1C19] font-medium text-[13.5px] transition">
+                        <i data-lucide="settings" class="w-4 h-4"></i>
+                        <span>Pengaturan</span>
+                    </button>
+                </div>
+            </div>
+
+            <div class="pt-4 border-t border-[#221F1C] space-y-2.5">
+                <div class="bg-[#1C1917] border border-[#282420] rounded-2xl px-3.5 py-2.5">
+                    <p class="text-[10px] uppercase tracking-wider text-textMuted font-semibold">Mode Tampilan</p>
+                    <p class="text-[12px] text-[#F4F1ED] font-medium mt-0.5">Desktop / PC Browser</p>
+                </div>
+                <p class="text-[11px] text-center text-[#8A827A]">&copy; DANPE | Kec. Cinere</p>
+            </div>
+        </aside>
+
+        <!-- AREA KONTEN UTAMA (ADAPTIF HP & PC) -->
+        <div class="flex-1 flex flex-col min-w-0">
 
         <!-- ====================================== -->
         <!-- VIEW 1: BARANG                         -->
         <!-- ====================================== -->
-        <main id="view-items" class="px-4 sm:px-6 lg:px-8 pt-4 flex-1">
+        <main id="view-items" class="px-4 sm:px-6 lg:px-8 pt-4 md:pt-6 flex-1">
             <!-- Header Top Bar -->
             <div class="flex items-center justify-between gap-2 mb-3">
                 <!-- Pemilih Unit Wilayah -->
@@ -257,13 +424,13 @@
                 <div class="flex items-center gap-2">
                     <!-- Lonceng Notifikasi (Khusus Pegawai & Pantauan) -->
                     <div class="relative">
-                        <button id="btn-notif-bell" onclick="toggleNotificationsPanel(event)" class="relative w-10 h-10 rounded-full bg-[#1C1917] hover:bg-[#25211E] border border-[#2C2824] flex items-center justify-center text-[#E8A864] transition" title="Notifikasi Persetujuan">
+                        <button id="btn-notif-bell" onclick="toggleNotificationsPanel(event)" class="interactive-icon-btn relative w-10 h-10 rounded-full bg-[#1C1917] hover:bg-[#25211E] border border-[#2C2824] flex items-center justify-center text-[#E8A864] transition" title="Notifikasi Persetujuan">
                             <i data-lucide="bell" class="w-4 h-4"></i>
-                            <span id="notif-badge-count" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center">0</span>
+                            <span id="notif-badge-count" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center animate-bounce">0</span>
                         </button>
 
                         <!-- Panel Notifikasi -->
-                        <div id="notifications-panel" class="hidden absolute right-0 mt-2 w-80 bg-[#1E1B18] border border-[#322D28] rounded-3xl p-3 shadow-2xl z-50">
+                        <div id="notifications-panel" class="hidden modal-animate absolute right-0 mt-2 w-80 bg-[#1E1B18] border border-[#322D28] rounded-3xl p-3 shadow-2xl z-50">
                             <div class="flex items-center justify-between px-2 pb-2 border-b border-[#2A2520]">
                                 <span class="text-[12.5px] font-semibold text-[#F4F1ED]">Notifikasi Persetujuan</span>
                                 <button onclick="markAllNotificationsRead()" class="text-[11px] text-[#E8A864] hover:underline">Tandai dibaca</button>
@@ -274,16 +441,16 @@
 
                     <!-- Pill Action Toolbar Admin -->
                     <div id="admin-top-pill" class="flex items-center bg-[#1C1917] border border-[#2C2824] rounded-full p-1">
-                        <button onclick="enterSelectionMode()" class="w-9 h-9 rounded-full hover:bg-[#2A2520] flex items-center justify-center text-[#E8A864]" title="Pilih Massal">
+                        <button onclick="enterSelectionMode()" class="interactive-icon-btn w-9 h-9 rounded-full hover:bg-[#2A2520] flex items-center justify-center text-[#E8A864]" title="Pilih Massal">
                             <i data-lucide="check-circle-2" class="w-4 h-4"></i>
                         </button>
-                        <button onclick="openSpreadsheetModal()" class="w-9 h-9 rounded-full hover:bg-[#2A2520] flex items-center justify-center text-[#E8A864]" title="Database Spreadsheet">
+                        <button onclick="openSpreadsheetModal()" class="interactive-icon-btn w-9 h-9 rounded-full hover:bg-[#2A2520] flex items-center justify-center text-[#E8A864]" title="Database Spreadsheet">
                             <i data-lucide="table-2" class="w-4 h-4"></i>
                         </button>
-                        <button onclick="openImportChoiceModal()" class="w-9 h-9 rounded-full hover:bg-[#2A2520] flex items-center justify-center text-[#E8A864]" title="Tambah Sekaligus / Impor">
+                        <button onclick="openImportChoiceModal()" class="interactive-icon-btn w-9 h-9 rounded-full hover:bg-[#2A2520] flex items-center justify-center text-[#E8A864]" title="Tambah Sekaligus / Impor">
                             <i data-lucide="download" class="w-4 h-4"></i>
                         </button>
-                        <button onclick="openNewItemModal()" class="w-9 h-9 rounded-full hover:bg-[#2A2520] flex items-center justify-center text-[#E8A864]" title="Tambah Barang Baru">
+                        <button onclick="openNewItemModal()" class="interactive-icon-btn w-9 h-9 rounded-full hover:bg-[#2A2520] flex items-center justify-center text-[#E8A864]" title="Tambah Barang Baru">
                             <i data-lucide="plus" class="w-4 h-4"></i>
                         </button>
                     </div>
@@ -301,8 +468,8 @@
                     <h1 class="font-serif text-[34px] leading-none text-[#F4F1ED] tracking-tight">Barang</h1>
                     <p id="items-subtitle-unit" class="text-[12px] text-textMuted mt-1">Ruangan PBJ Kecamatan Cinere</p>
                 </div>
-                <button onclick="manualSyncNow()" class="flex items-center gap-1.5 text-[11px] text-[#E8A864] bg-[#1C1917] hover:bg-[#25211E] border border-[#2C2824] rounded-full px-3 py-1.5 transition" title="Sinkronkan Database">
-                    <span id="sync-status-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                <button onclick="manualSyncNow()" class="interactive-icon-btn flex items-center gap-1.5 text-[11px] text-[#E8A864] bg-[#1C1917] hover:bg-[#25211E] border border-[#2C2824] rounded-full px-3 py-1.5 transition" title="Sinkronkan Database">
+                    <span id="sync-status-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
                     <span id="sync-status-label">Tersinkron</span>
                 </button>
             </div>
@@ -397,11 +564,11 @@
             </div>
 
             <!-- Daftar Kartu Barang -->
-            <div id="items-list-container" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+            <div id="items-list-container" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3"></div>
 
             <!-- Kartu Tambah Beberapa Barang Sekaligus (Khusus Admin/Petugas) -->
-            <div id="bulk-add-promo-card" onclick="openImportChoiceModal()" class="mt-4 bg-[#1C1917] hover:bg-[#221E1B] border border-[#282420] rounded-3xl p-4 flex items-center gap-3.5 cursor-pointer transition">
-                <div class="w-10 h-10 rounded-2xl bg-[#2E2115] flex items-center justify-center text-[#E8A864] shrink-0">
+            <div id="bulk-add-promo-card" onclick="openImportChoiceModal()" class="item-card-hover mt-4 bg-[#1C1917] hover:bg-[#221E1B] border border-[#282420] rounded-3xl p-4 flex items-center gap-3.5 cursor-pointer transition">
+                <div class="item-icon-box w-10 h-10 rounded-2xl bg-[#2E2115] flex items-center justify-center text-[#E8A864] shrink-0">
                     <i data-lucide="list-plus" class="w-5 h-5"></i>
                 </div>
                 <div>
@@ -412,12 +579,12 @@
         </main>
 
         <!-- Panel Aksi Seleksi Massal -->
-        <div id="bulk-action-bar" class="hidden fixed bottom-24 left-1/2 -translate-x-1/2 w-full max-w-[460px] md:max-w-[760px] lg:max-w-[960px] bg-[#181512]/95 backdrop-blur-md border-t border-[#2E2924] px-5 pt-3 pb-4 z-30">
+        <div id="bulk-action-bar" class="hidden fixed bottom-24 md:bottom-4 left-1/2 -translate-x-1/2 w-[95%] max-w-[460px] md:max-w-[760px] bg-[#181512]/95 backdrop-blur-md border border-[#2E2924] rounded-3xl px-5 pt-3 pb-4 shadow-2xl z-30">
             <div class="flex items-center justify-between text-[13px] mb-3">
                 <button onclick="toggleSelectAllItems()" id="btn-select-all-label" class="text-[#E8A864] font-semibold">Pilih semua (0)</button>
                 <span id="selected-count-label" class="text-textMuted">0 dipilih</span>
             </div>
-            <div class="grid grid-cols-2 gap-2.5">
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-2.5">
                 <button id="bulk-btn-add" onclick="openBulkNumpad('in')" disabled class="py-3 rounded-2xl bg-[#26221E] text-[#787069] font-semibold text-[13.5px] transition">Tambah stok</button>
                 <button id="bulk-btn-out" onclick="openBulkNumpad('out')" disabled class="py-3 rounded-2xl bg-[#26221E] text-[#787069] font-semibold text-[13.5px] transition">Keluarkan stok</button>
                 <button id="bulk-btn-archive" onclick="bulkArchiveSelected(true)" disabled class="py-3 rounded-2xl bg-[#26221E] text-[#787069] font-semibold text-[13.5px] transition">Arsipkan</button>
@@ -428,7 +595,7 @@
         <!-- ====================================== -->
         <!-- VIEW 2: PERMINTAAN BARANG              -->
         <!-- ====================================== -->
-        <main id="view-requests" class="hidden px-4 sm:px-6 lg:px-8 pt-5 flex-1">
+        <main id="view-requests" class="hidden px-4 sm:px-6 lg:px-8 pt-5 md:pt-6 flex-1">
             <div class="flex items-center justify-between mb-2">
                 <h1 class="font-serif text-[34px] leading-none text-[#F4F1ED]">Permintaan</h1>
                 <button id="btn-new-request-header" onclick="openRequestModal()" class="px-4 py-2 rounded-full bg-[#46301C] hover:bg-[#593D24] text-[#E8A864] text-[12.5px] font-semibold flex items-center gap-1.5">
@@ -452,20 +619,20 @@
         <!-- ====================================== -->
         <!-- VIEW 3: AKTIVITAS (ADMIN/PETUGAS)      -->
         <!-- ====================================== -->
-        <main id="view-activities" class="hidden px-4 sm:px-6 lg:px-8 pt-5 flex-1">
+        <main id="view-activities" class="hidden px-4 sm:px-6 lg:px-8 pt-5 md:pt-6 flex-1">
             <div class="flex items-center justify-between mb-4">
                 <h1 class="font-serif text-[34px] leading-none text-[#F4F1ED]">Aktivitas</h1>
                 <button onclick="openExportPrintModal()" class="w-10 h-10 rounded-full bg-[#1C1917] border border-[#2C2824] flex items-center justify-center text-[#E8A864]" title="Ekspor Aktivitas">
                     <i data-lucide="share" class="w-4 h-4"></i>
                 </button>
             </div>
-            <div id="activities-list-container" class="space-y-4"></div>
+            <div id="activities-list-container" class="space-y-4 max-w-3xl"></div>
         </main>
 
         <!-- ====================================== -->
         <!-- VIEW 4: PINDAI BARCODE (ADMIN/PETUGAS) -->
         <!-- ====================================== -->
-        <main id="view-scan" class="hidden px-4 sm:px-6 lg:px-8 pt-5 flex-1">
+        <main id="view-scan" class="hidden px-4 sm:px-6 lg:px-8 pt-5 md:pt-6 flex-1">
             <h1 class="font-serif text-[34px] leading-none text-[#F4F1ED] mb-4">Pindai</h1>
 
             <!-- Switcher Tambah / Keluarkan -->
@@ -512,7 +679,7 @@
         <!-- ====================================== -->
         <!-- VIEW 5: LAPORAN (ADMIN & PEGAWAI)      -->
         <!-- ====================================== -->
-        <main id="view-reports" class="hidden px-4 sm:px-6 lg:px-8 pt-5 flex-1">
+        <main id="view-reports" class="hidden px-4 sm:px-6 lg:px-8 pt-5 md:pt-6 flex-1">
             <div class="flex items-center justify-between mb-5">
                 <h1 class="font-serif text-[34px] leading-none text-[#F4F1ED]">Laporan</h1>
                 <button id="btn-report-export-top" onclick="openExportPrintModal()" class="w-10 h-10 rounded-full bg-[#1C1917] border border-[#2C2824] flex items-center justify-center text-[#E8A864]">
@@ -630,8 +797,8 @@
         <!-- ====================================== -->
         <!-- VIEW 6: PENGATURAN (ADMIN & PEGAWAI)   -->
         <!-- ====================================== -->
-        <main id="view-settings" class="hidden px-4 sm:px-6 lg:px-8 pt-5 flex-1">
-            <h1 class="font-serif text-[34px] leading-none text-[#F4F1ED] text-center mb-6">Pengaturan</h1>
+        <main id="view-settings" class="hidden px-4 sm:px-6 lg:px-8 pt-5 md:pt-6 flex-1 max-w-2xl">
+            <h1 class="font-serif text-[34px] leading-none text-[#F4F1ED] md:text-left text-center mb-6">Pengaturan</h1>
 
             <!-- PENGATURAN KHUSUS PEGAWAI -->
             <div id="pegawai-settings-section" class="hidden space-y-5">
@@ -739,32 +906,34 @@
             </div>
         </main>
 
+        </div><!-- Akhir Area Konten Utama -->
+
         <!-- ====================================== -->
-        <!-- BOTTOM FLOATING NAVIGATION BAR         -->
+        <!-- BOTTOM FLOATING NAVIGATION BAR (HP)    -->
         <!-- ====================================== -->
-        <nav class="fixed bottom-4 left-1/2 -translate-x-1/2 w-[94%] max-w-[440px] md:max-w-[680px] bg-[#1F1C19]/95 backdrop-blur-md border border-[#322D28] rounded-full p-1.5 flex items-center justify-between shadow-2xl z-30">
-            <button onclick="switchTab('items')" id="nav-btn-items" class="flex-1 py-2 rounded-full flex flex-col items-center gap-0.5 bg-[#38332E] text-[#E8A864] transition">
+        <nav class="md:hidden fixed bottom-4 left-1/2 -translate-x-1/2 w-[94%] max-w-[440px] bg-[#1F1C19]/95 backdrop-blur-md border border-[#322D28] rounded-full p-1.5 flex items-center justify-between shadow-2xl z-30">
+            <button onclick="switchTab('items')" id="nav-btn-items" class="interactive-icon-btn flex-1 py-2 rounded-full flex flex-col items-center gap-0.5 bg-[#38332E] text-[#E8A864] transition">
                 <i data-lucide="box" class="w-4 h-4"></i>
                 <span class="text-[10px] font-semibold">Barang</span>
             </button>
-            <button onclick="switchTab('requests')" id="nav-btn-requests" class="relative flex-1 py-2 rounded-full flex flex-col items-center gap-0.5 text-[#D6CFC7] transition">
+            <button onclick="switchTab('requests')" id="nav-btn-requests" class="interactive-icon-btn relative flex-1 py-2 rounded-full flex flex-col items-center gap-0.5 text-[#D6CFC7] transition">
                 <i data-lucide="clipboard-list" class="w-4 h-4"></i>
                 <span class="text-[10px] font-medium">Permintaan</span>
                 <span id="nav-request-badge" class="hidden absolute top-1 right-3 min-w-[16px] h-[16px] px-1 rounded-full bg-[#E8A864] text-[#1C130B] text-[9px] font-bold flex items-center justify-center">0</span>
             </button>
-            <button onclick="switchTab('activities')" id="nav-btn-activities" class="flex-1 py-2 rounded-full flex flex-col items-center gap-0.5 text-[#D6CFC7] transition">
+            <button onclick="switchTab('activities')" id="nav-btn-activities" class="interactive-icon-btn flex-1 py-2 rounded-full flex flex-col items-center gap-0.5 text-[#D6CFC7] transition">
                 <i data-lucide="history" class="w-4 h-4"></i>
                 <span class="text-[10px] font-medium">Aktivitas</span>
             </button>
-            <button onclick="switchTab('scan')" id="nav-btn-scan" class="flex-1 py-2 rounded-full flex flex-col items-center gap-0.5 text-[#D6CFC7] transition">
+            <button onclick="switchTab('scan')" id="nav-btn-scan" class="interactive-icon-btn flex-1 py-2 rounded-full flex flex-col items-center gap-0.5 text-[#D6CFC7] transition">
                 <i data-lucide="scan-barcode" class="w-4 h-4"></i>
                 <span class="text-[10px] font-medium">Pindai</span>
             </button>
-            <button onclick="switchTab('reports')" id="nav-btn-reports" class="flex-1 py-2 rounded-full flex flex-col items-center gap-0.5 text-[#D6CFC7] transition">
+            <button onclick="switchTab('reports')" id="nav-btn-reports" class="interactive-icon-btn flex-1 py-2 rounded-full flex flex-col items-center gap-0.5 text-[#D6CFC7] transition">
                 <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
                 <span class="text-[10px] font-medium">Laporan</span>
             </button>
-            <button onclick="switchTab('settings')" id="nav-btn-settings" class="flex-1 py-2 rounded-full flex flex-col items-center gap-0.5 text-[#D6CFC7] transition">
+            <button onclick="switchTab('settings')" id="nav-btn-settings" class="interactive-icon-btn flex-1 py-2 rounded-full flex flex-col items-center gap-0.5 text-[#D6CFC7] transition">
                 <i data-lucide="settings" class="w-4 h-4"></i>
                 <span class="text-[10px] font-medium">Pengaturan</span>
             </button>
@@ -803,8 +972,8 @@
     <!-- ========================================== -->
     <!-- MODAL 2: DETAIL BARANG                     -->
     <!-- ========================================== -->
-    <div id="item-detail-modal" class="hidden fixed inset-0 bg-[#12100E] z-50 flex justify-center overflow-y-auto">
-        <div class="w-full max-w-[460px] min-h-screen px-5 pt-5 pb-12">
+    <div id="item-detail-modal" onclick="if(event.target===this) closeItemDetailModal()" class="hidden fixed inset-0 bg-[#12100E] md:bg-black/75 md:backdrop-blur-xs z-50 flex justify-center md:items-center overflow-y-auto md:p-6">
+        <div class="w-full max-w-[460px] md:max-w-[540px] min-h-screen md:min-h-0 md:bg-[#12100E] md:border md:border-[#2C2824] md:rounded-3xl md:shadow-2xl px-5 pt-5 pb-12 md:pb-6 modal-animate">
             <div class="flex items-center justify-between mb-5">
                 <button onclick="closeItemDetailModal()" class="w-10 h-10 rounded-full bg-[#1C1917] border border-[#2C2824] flex items-center justify-center text-[#F4F1ED]">
                     <i data-lucide="chevron-left" class="w-5 h-5"></i>
@@ -862,8 +1031,8 @@
     <!-- ========================================== -->
     <!-- MODAL 3: NUMPAD PENYESUAIAN STOK           -->
     <!-- ========================================== -->
-    <div id="numpad-modal" class="hidden fixed inset-0 bg-[#12100E] z-50 flex justify-center overflow-y-auto">
-        <div class="w-full max-w-[460px] min-h-screen px-5 pt-5 pb-10 flex flex-col justify-between">
+    <div id="numpad-modal" onclick="if(event.target===this) closeNumpadSheet()" class="hidden fixed inset-0 bg-[#12100E] md:bg-black/75 md:backdrop-blur-xs z-50 flex justify-center md:items-center overflow-y-auto md:p-6">
+        <div class="w-full max-w-[460px] md:max-w-[480px] min-h-screen md:min-h-0 md:bg-[#12100E] md:border md:border-[#2C2824] md:rounded-3xl md:shadow-2xl px-5 pt-5 pb-10 md:pb-6 flex flex-col justify-between modal-animate">
             <div>
                 <div class="flex items-center justify-between mb-5">
                     <button onclick="closeNumpadSheet()" class="px-4 py-2 rounded-full bg-[#1C1917] border border-[#2C2824] text-[#E8A864] text-[13px] font-medium">Batal</button>
@@ -931,8 +1100,8 @@
     <!-- ========================================== -->
     <!-- MODAL 4: TAMBAH / EDIT BARANG              -->
     <!-- ========================================== -->
-    <div id="item-form-modal" class="hidden fixed inset-0 bg-[#12100E] z-50 flex justify-center overflow-y-auto">
-        <div class="w-full max-w-[460px] min-h-screen px-5 pt-5 pb-12">
+    <div id="item-form-modal" onclick="if(event.target===this) closeItemFormModal()" class="hidden fixed inset-0 bg-[#12100E] md:bg-black/75 md:backdrop-blur-xs z-50 flex justify-center md:items-center overflow-y-auto md:p-6">
+        <div class="w-full max-w-[460px] md:max-w-[560px] min-h-screen md:min-h-0 md:bg-[#12100E] md:border md:border-[#2C2824] md:rounded-3xl md:shadow-2xl px-5 pt-5 pb-12 md:pb-6 modal-animate">
             <div class="flex items-center justify-between mb-6">
                 <button onclick="closeItemFormModal()" class="px-4 py-2 rounded-full bg-[#1C1917] border border-[#2C2824] text-[#E8A864] text-[13px]">Batal</button>
                 <h2 id="item-form-title" class="font-serif text-[20px] text-[#F4F1ED]">Barang Baru</h2>
@@ -989,8 +1158,8 @@
     <!-- ========================================== -->
     <!-- MODAL 5: TAMBAH CEPAT / IMPOR MASSAL       -->
     <!-- ========================================== -->
-    <div id="bulk-choice-modal" onclick="if(event.target===this) closeImportChoiceModal()" class="hidden fixed inset-0 bg-black/75 z-50 flex items-end justify-center">
-        <div class="w-full max-w-[460px] bg-[#181512] border-t border-[#2E2924] rounded-t-3xl p-5 pb-8 modal-animate">
+    <div id="bulk-choice-modal" onclick="if(event.target===this) closeImportChoiceModal()" class="hidden fixed inset-0 bg-black/75 z-50 flex items-end md:items-center justify-center md:p-6">
+        <div class="w-full max-w-[460px] md:max-w-[520px] bg-[#181512] border-t md:border border-[#2E2924] rounded-t-3xl md:rounded-3xl p-5 pb-8 md:pb-6 modal-animate">
             <div class="flex items-center justify-between mb-4">
                 <button onclick="closeImportChoiceModal()" class="px-3.5 py-1.5 rounded-full bg-[#24201C] text-[#E8A864] text-[13px]">Batal</button>
                 <h3 class="font-serif text-[19px] text-[#F4F1ED]">Tambah Beberapa Barang</h3>
@@ -1007,8 +1176,8 @@
     <!-- ========================================== -->
     <!-- MODAL 6: PENGAJUAN PERMINTAAN BARANG       -->
     <!-- ========================================== -->
-    <div id="request-modal" onclick="if(event.target===this) closeRequestModal()" class="hidden fixed inset-0 bg-black/75 z-50 flex items-end justify-center">
-        <div class="w-full max-w-[460px] bg-[#181512] border-t border-[#2E2924] rounded-t-3xl p-5 pb-8 modal-animate">
+    <div id="request-modal" onclick="if(event.target===this) closeRequestModal()" class="hidden fixed inset-0 bg-black/75 z-50 flex items-end md:items-center justify-center md:p-6">
+        <div class="w-full max-w-[460px] md:max-w-[520px] bg-[#181512] border-t md:border border-[#2E2924] rounded-t-3xl md:rounded-3xl p-5 pb-8 md:pb-6 modal-animate">
             <div class="flex items-center justify-between mb-4">
                 <button onclick="closeRequestModal()" class="px-3.5 py-1.5 rounded-full bg-[#24201C] text-[#E8A864] text-[13px]">Batal</button>
                 <h3 class="font-serif text-[19px] text-[#F4F1ED]">Ajukan Permintaan Barang</h3>
@@ -1047,8 +1216,8 @@
     <!-- ========================================== -->
     <!-- MODAL 7: DATABASE SPREADSHEET & EKSPOR     -->
     <!-- ========================================== -->
-    <div id="spreadsheet-modal" class="hidden fixed inset-0 bg-[#12100E] z-50 flex justify-center overflow-y-auto">
-        <div class="w-full max-w-[460px] min-h-screen px-5 pt-5 pb-12">
+    <div id="spreadsheet-modal" onclick="if(event.target===this) closeSpreadsheetModal()" class="hidden fixed inset-0 bg-[#12100E] md:bg-black/75 md:backdrop-blur-xs z-50 flex justify-center md:items-center overflow-y-auto md:p-6">
+        <div class="w-full max-w-[460px] md:max-w-[580px] min-h-screen md:min-h-0 md:bg-[#12100E] md:border md:border-[#2C2824] md:rounded-3xl md:shadow-2xl px-5 pt-5 pb-12 md:pb-6 modal-animate">
             <div class="flex items-center justify-between mb-5">
                 <button onclick="closeSpreadsheetModal()" class="w-10 h-10 rounded-full bg-[#1C1917] border border-[#2C2824] flex items-center justify-center text-[#F4F1ED]">
                     <i data-lucide="chevron-left" class="w-5 h-5"></i>
@@ -1254,14 +1423,14 @@
         function initLiveOfficeBackground() {
             const container = document.getElementById('live-procurement-particles');
             if (!container) return;
-            const icons = ['package', 'file-text', 'clipboard-check', 'printer', 'archive', 'barcode', 'folder-open'];
+            const icons = ['package', 'file-text', 'clipboard-check', 'printer', 'archive', 'barcode', 'folder-open', 'box', 'layers'];
             let html = '';
-            for (let i = 0; i < 14; i++) {
+            for (let i = 0; i < 20; i++) {
                 const iconName = icons[i % icons.length];
-                const leftPct = (i * 7.2 + 3) % 94;
-                const durationSec = 18 + (i % 5) * 4;
-                const delaySec = -(i * 2.3);
-                const sizePx = 18 + (i % 3) * 6;
+                const leftPct = (i * 5.1 + 2) % 95;
+                const durationSec = 15 + (i % 6) * 3;
+                const delaySec = -(i * 1.9);
+                const sizePx = 18 + (i % 4) * 6;
                 html += `<div class="procurement-float-item" style="left:${leftPct}%; animation-duration:${durationSec}s; animation-delay:${delaySec}s;">
                     <i data-lucide="${iconName}" style="width:${sizePx}px; height:${sizePx}px;"></i>
                 </div>`;
@@ -1428,8 +1597,8 @@
             }
             if (dot) {
                 dot.className = isConnected
-                    ? 'w-1.5 h-1.5 rounded-full bg-emerald-400'
-                    : 'w-1.5 h-1.5 rounded-full bg-[#E8A864]';
+                    ? 'w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse'
+                    : 'w-1.5 h-1.5 rounded-full bg-[#E8A864] animate-pulse';
             }
             if (topLabel && label) {
                 topLabel.textContent = label;
@@ -1869,6 +2038,10 @@
             // Tab Navigasi Bawah
             document.getElementById('nav-btn-activities').classList.toggle('hidden', isPegawai);
             document.getElementById('nav-btn-scan').classList.toggle('hidden', isPegawai);
+            const sideAct = document.getElementById('side-btn-activities');
+            const sideScan = document.getElementById('side-btn-scan');
+            if (sideAct) sideAct.classList.toggle('hidden', isPegawai);
+            if (sideScan) sideScan.classList.toggle('hidden', isPegawai);
 
             // Laporan & Pengaturan per Role
             document.getElementById('pegawai-reports-section').classList.toggle('hidden', !isPegawai);
@@ -1924,6 +2097,13 @@
         // ==========================================
         // NAVIGASI TAB & DROPDOWN POPOVER
         // ==========================================
+        function closeAllPopovers() {
+            ['workspace-dropdown', 'notifications-panel', 'filter-dropdown', 'saved-filter-dropdown', 'location-dropdown'].forEach(function (id) {
+                const el = document.getElementById(id);
+                if (el) el.classList.add('hidden');
+            });
+        }
+
         function switchTab(tabName) {
             closeAllPopovers();
             if (tabName !== 'scan' && cameraStream) {
@@ -1933,7 +2113,14 @@
             const views = ['items', 'requests', 'activities', 'scan', 'reports', 'settings'];
             views.forEach(function (v) {
                 const el = document.getElementById('view-' + v);
-                if (el) el.classList.toggle('hidden', v !== tabName);
+                if (el) {
+                    el.classList.toggle('hidden', v !== tabName);
+                    if (v === tabName) {
+                        el.classList.remove('view-enter');
+                        void el.offsetWidth;
+                        el.classList.add('view-enter');
+                    }
+                }
                 const btn = document.getElementById('nav-btn-' + v);
                 if (btn) {
                     if (v === tabName) {
@@ -1942,6 +2129,16 @@
                     } else {
                         btn.classList.remove('bg-[#38332E]', 'text-[#E8A864]');
                         btn.classList.add('text-[#D6CFC7]');
+                    }
+                }
+                const sideBtn = document.getElementById('side-btn-' + v);
+                if (sideBtn) {
+                    if (v === tabName) {
+                        sideBtn.classList.add('bg-[#38332E]', 'text-[#E8A864]', 'font-semibold');
+                        sideBtn.classList.remove('text-[#D6CFC7]', 'hover:bg-[#1F1C19]', 'font-medium');
+                    } else {
+                        sideBtn.classList.remove('bg-[#38332E]', 'text-[#E8A864]', 'font-semibold');
+                        sideBtn.classList.add('text-[#D6CFC7]', 'hover:bg-[#1F1C19]', 'font-medium');
                     }
                 }
             });
@@ -2180,19 +2377,19 @@
                 </div>`;
                 return;
             }
-
-            container.innerHTML = list.map(function (item) {
+            container.innerHTML = list.map(function (item, idx) {
                 const isLow = item.lowStockThreshold > 0 && Number(item.qty) <= Number(item.lowStockThreshold);
                 const selected = state.selectedIds.has(item.id);
+                const delayMs = Math.min(idx * 35, 350);
 
                 if (state.selectionMode && !isPegawai) {
-                    return `<div onclick="toggleItemSelection('${item.id}')" class="flex items-center gap-3 cursor-pointer">
-                        <div class="w-6 h-6 rounded-full border-2 flex items-center justify-center shrink-0 ${selected ? 'bg-[#E8A864] border-[#E8A864] text-[#1C130B]' : 'border-[#787069]'}">
+                    return `<div onclick="toggleItemSelection('${item.id}')" style="animation-delay:${delayMs}ms" class="card-stagger flex items-center gap-3 cursor-pointer">
+                        <div class="w-6 h-6 rounded-full border-2 flex items-center justify-center shrink-0 transition-transform duration-150 ${selected ? 'bg-[#E8A864] border-[#E8A864] text-[#1C130B] scale-105' : 'border-[#787069]'}">
                             ${selected ? '✓' : ''}
                         </div>
-                        <div class="flex-1 bg-[#1C1917] border ${selected ? 'border-[#E8A864]/50' : 'border-[#26221E]'} rounded-3xl p-4 flex items-center justify-between">
+                        <div class="item-card-hover flex-1 bg-[#1C1917] border ${selected ? 'border-[#E8A864]/50' : 'border-[#26221E]'} rounded-3xl p-4 flex items-center justify-between">
                             <div class="flex items-center gap-3.5 min-w-0">
-                                <div class="w-11 h-11 rounded-2xl bg-[#382515] flex items-center justify-center text-[#E8A864] shrink-0">
+                                <div class="item-icon-box w-11 h-11 rounded-2xl bg-[#382515] flex items-center justify-center text-[#E8A864] shrink-0">
                                     <i data-lucide="box" class="w-5 h-5"></i>
                                 </div>
                                 <span class="text-[15px] font-medium text-[#F4F1ED] truncate">${item.name}</span>
@@ -2203,25 +2400,25 @@
                 }
 
                 const rightButton = isPegawai
-                    ? `<button onclick="event.stopPropagation(); openRequestModal('${item.id}')" class="shrink-0 px-3.5 py-2.5 rounded-2xl bg-[#46301C] hover:bg-[#593D24] text-[#E8A864] text-[12px] font-semibold transition">
+                    ? `<button onclick="event.stopPropagation(); openRequestModal('${item.id}')" class="interactive-icon-btn shrink-0 px-3.5 py-2.5 rounded-2xl bg-[#46301C] hover:bg-[#593D24] text-[#E8A864] text-[12px] font-semibold transition">
                         Minta
                        </button>`
-                    : `<button onclick="event.stopPropagation(); openQuickMenu('${item.id}')" class="w-12 h-12 rounded-full bg-[#46301C] hover:bg-[#593D24] text-[#E8A864] font-semibold text-[15px] flex items-center justify-center shrink-0 transition" title="Sesuaikan Stok">
+                    : `<button onclick="event.stopPropagation(); openQuickMenu('${item.id}')" class="interactive-icon-btn w-12 h-12 rounded-full bg-[#46301C] hover:bg-[#593D24] text-[#E8A864] font-semibold text-[15px] flex items-center justify-center shrink-0 transition" title="Sesuaikan Stok">
                         +/−
                        </button>`;
 
-                return `<div class="flex items-center gap-2.5">
-                    <div onclick="${isPegawai ? `openRequestModal('${item.id}')` : `openItemDetailModal('${item.id}')`}" class="flex-1 bg-[#1C1917] hover:bg-[#231F1C] border border-[#26221E] rounded-3xl p-4 flex items-center justify-between cursor-pointer transition min-w-0">
+                return `<div style="animation-delay:${delayMs}ms" class="card-stagger flex items-center gap-2.5">
+                    <div onclick="${isPegawai ? `openRequestModal('${item.id}')` : `openItemDetailModal('${item.id}')`}" class="item-card-hover flex-1 bg-[#1C1917] hover:bg-[#231F1C] border border-[#26221E] rounded-3xl p-4 flex items-center justify-between cursor-pointer transition min-w-0">
                         <div class="flex items-center gap-3.5 min-w-0">
                             ${item.photoUrl
-                                ? `<img src="${item.photoUrl}" alt="${item.name}" class="w-11 h-11 rounded-2xl object-cover border border-[#322D28] shrink-0">`
-                                : `<div class="w-11 h-11 rounded-2xl bg-[#382515] flex items-center justify-center text-[#E8A864] shrink-0">
+                                ? `<img src="${item.photoUrl}" alt="${item.name}" class="w-11 h-11 rounded-2xl object-cover border border-[#322D28] shrink-0 transition-transform duration-200 hover:scale-105">`
+                                : `<div class="item-icon-box w-11 h-11 rounded-2xl bg-[#382515] flex items-center justify-center text-[#E8A864] shrink-0">
                                     <i data-lucide="box" class="w-5 h-5"></i>
                                    </div>`
                             }
                             <div class="min-w-0">
                                 <p class="text-[15px] font-medium text-[#F4F1ED] truncate">${item.name}</p>
-                                ${isLow ? `<span class="text-[11px] text-amber-400">Stok menipis</span>` : ''}
+                                ${isLow ? `<span class="text-[11px] text-amber-400 animate-pulse">Stok menipis</span>` : ''}
                             </div>
                         </div>
                         <span class="text-[15px] font-semibold ${isLow ? 'text-amber-300' : 'text-[#F4F1ED]'} ml-3 shrink-0">${item.qty} ${item.unit}</span>
@@ -2875,22 +3072,22 @@
                 </div>`;
                 return;
             }
-
-            container.innerHTML = list.map(function (req) {
+            container.innerHTML = list.map(function (req, idx) {
                 const statusMap = {
                     pending: { text: 'Menunggu Persetujuan', cls: 'bg-amber-950/60 text-amber-300 border-amber-700/40' },
                     approved: { text: 'Disetujui', cls: 'bg-emerald-950/60 text-emerald-300 border-emerald-700/40' },
                     rejected: { text: 'Ditolak', cls: 'bg-red-950/60 text-red-300 border-red-700/40' }
                 };
                 const st = statusMap[req.status] || statusMap.pending;
+                const delayMs = Math.min(idx * 35, 350);
 
                 let actionButtons = '';
                 if (!isPegawai && req.status === 'pending') {
                     actionButtons = `<div class="grid grid-cols-2 gap-2 mt-3 pt-3 border-t border-[#282420]">
-                        <button onclick="approveRequest('${req.id}')" class="py-2.5 rounded-2xl bg-[#E8A864] text-[#1C130B] font-semibold text-[12.5px]">
+                        <button onclick="approveRequest('${req.id}')" class="interactive-icon-btn btn-shimmer py-2.5 rounded-2xl bg-[#E8A864] text-[#1C130B] font-semibold text-[12.5px]">
                             Setujui & Kurangi Stok
                         </button>
-                        <button onclick="rejectRequest('${req.id}')" class="py-2.5 rounded-2xl bg-[#26221E] hover:bg-red-950/60 text-red-300 font-semibold text-[12.5px]">
+                        <button onclick="rejectRequest('${req.id}')" class="interactive-icon-btn py-2.5 rounded-2xl bg-[#26221E] hover:bg-red-950/60 text-red-300 font-semibold text-[12.5px]">
                             Tolak
                         </button>
                     </div>`;
@@ -2900,7 +3097,7 @@
                     </div>`;
                 }
 
-                return `<div class="bg-[#1C1917] border border-[#282420] rounded-3xl p-4">
+                return `<div style="animation-delay:${delayMs}ms" class="card-stagger item-card-hover bg-[#1C1917] border border-[#282420] rounded-3xl p-4">
                     <div class="flex items-start justify-between gap-2">
                         <div>
                             <p class="text-[15px] font-semibold text-[#F4F1ED]">${req.itemName} • <span class="text-[#E8A864]">${req.qty} ${req.unit}</span></p>
@@ -3000,14 +3197,26 @@
                 navBadge.textContent = pendingCount;
                 navBadge.classList.toggle('hidden', pendingCount === 0);
             }
+            const sideBadge = document.getElementById('side-request-badge');
+            if (sideBadge) {
+                sideBadge.textContent = pendingCount;
+                sideBadge.classList.toggle('hidden', pendingCount === 0);
+            }
 
             const isPegawai = state.session && state.session.role === 'pegawai';
             const relevantNotifs = state.notifications.filter(function (n) {
-                return !isPegawai || n.recipientName === state.session.operatorName;
+                if (isPegawai) {
+                    return n.recipientName === state.session.operatorName;
+                }
+                return true;
             });
             const unreadCount = relevantNotifs.filter(function (n) { return !n.read; }).length;
 
+            const bellBtn = document.getElementById('btn-notif-bell');
             const bellBadge = document.getElementById('notif-badge-count');
+            if (bellBtn) {
+                bellBtn.classList.toggle('bell-has-unread', unreadCount > 0);
+            }
             if (bellBadge) {
                 bellBadge.textContent = unreadCount;
                 bellBadge.classList.toggle('hidden', unreadCount === 0);
@@ -3074,13 +3283,13 @@
                 container.innerHTML = '<p class="text-[13px] text-textMuted text-center py-8">Belum ada riwayat aktivitas.</p>';
                 return;
             }
-
-            container.innerHTML = state.activities.slice(0, 40).map(function (act) {
+            container.innerHTML = state.activities.slice(0, 40).map(function (act, idx) {
                 const dotColor = act.type === 'in' ? 'bg-emerald-400' : (act.type === 'out' ? 'bg-rose-400' : 'bg-[#E8A864]');
                 const titlePrefix = act.type === 'in' ? 'Stok ditambahkan ke ' : (act.type === 'out' ? 'Stok dikeluarkan dari ' : '');
-                return `<div class="timeline-item relative pl-6 timeline-line">
+                const delayMs = Math.min(idx * 30, 300);
+                return `<div style="animation-delay:${delayMs}ms" class="card-stagger timeline-item relative pl-6 timeline-line">
                     <span class="w-2.5 h-2.5 rounded-full ${dotColor} absolute left-0.5 top-4"></span>
-                    <div class="bg-[#1C1917] border border-[#282420] rounded-3xl p-4">
+                    <div class="item-card-hover bg-[#1C1917] border border-[#282420] rounded-3xl p-4">
                         <div class="flex items-start justify-between gap-2">
                             <p class="text-[14px] font-medium text-[#F4F1ED]">${titlePrefix}${act.itemName}</p>
                             <span class="text-[11.5px] text-textMuted shrink-0">${formatTimeHHMM(act.timestamp)}</span>
