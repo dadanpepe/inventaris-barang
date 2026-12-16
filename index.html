@@ -296,16 +296,16 @@
 
                 <div>
                     <label class="block text-[11px] uppercase tracking-wider text-textMuted font-semibold mb-1.5">Nama Petugas / Pegawai</label>
-                    <input type="text" id="login-operator-name" required autocomplete="off" placeholder="Ketik nama lengkap Anda..." class="w-full bg-[#1C1917] border border-[#2C2824] focus:border-[#E8A864] rounded-2xl px-4 py-3.5 text-[14px] text-[#F4F1ED] placeholder-[#787069] outline-none">
+                    <input type="text" id="login-operator-name" oninput="onLoginNameInput()" required autocomplete="off" placeholder="Ketik nama lengkap Anda..." class="w-full bg-[#1C1917] border border-[#2C2824] focus:border-[#E8A864] rounded-2xl px-4 py-3.5 text-[14px] text-[#F4F1ED] placeholder-[#787069] outline-none">
                 </div>
 
                 <div id="login-division-wrapper" class="hidden">
-                    <label class="block text-[11px] uppercase tracking-wider text-textMuted font-semibold mb-1.5">Seksi / Bagian Pemohon (Terkunci Sesuai Unit)</label>
-                    <input type="text" id="login-division-name" readonly class="w-full bg-[#161311] border border-[#282420] rounded-2xl px-4 py-3.5 text-[14px] text-[#B8B0A7] cursor-not-allowed outline-none">
+                    <label class="block text-[11px] uppercase tracking-wider text-textMuted font-semibold mb-1.5">Seksi / Bagian Pemohon</label>
+                    <input type="text" id="login-division-name" readonly placeholder="-" class="w-full bg-[#161311] border border-[#282420] rounded-2xl px-4 py-3.5 text-[14px] text-[#B8B0A7] cursor-not-allowed outline-none">
                 </div>
 
                 <div>
-                    <label id="login-pin-label" class="block text-[11px] uppercase tracking-wider text-textMuted font-semibold mb-1.5">PIN Akses Unit (6 Digit)</label>
+                    <label id="login-pin-label" class="block text-[11px] uppercase tracking-wider text-textMuted font-semibold mb-1.5">PIN Akses</label>
                     <input type="password" id="login-pin-input" required maxlength="6" inputmode="numeric" placeholder="••••••" class="w-full bg-[#1C1917] border border-[#2C2824] focus:border-[#E8A864] rounded-2xl px-4 py-3.5 text-[18px] tracking-[0.35em] text-[#F4F1ED] placeholder-[#787069] outline-none">
                 </div>
 
@@ -328,10 +328,19 @@
     <!-- ========================================== -->
     <!-- SHELL UTAMA APLIKASI                       -->
     <!-- ========================================== -->
-    <div id="app-shell" class="hidden relative z-10 w-full max-w-[460px] md:max-w-[1160px] min-h-screen bg-[#12100E]/95 backdrop-blur-md border-x border-[#221F1C] flex flex-col md:flex-row justify-between pb-28 md:pb-8">
+    <div id="app-shell" class="hidden relative z-10 w-full max-w-[460px] md:max-w-[1160px] min-h-screen bg-[#12100E]/75 backdrop-blur-xs border-x border-[#221F1C] flex flex-col md:flex-row justify-between pb-28 md:pb-8 overflow-hidden">
+
+        <!-- Animasi Latar Belakang Khusus di Dalam Menu Utama -->
+        <div id="inner-menu-animated-bg" class="absolute inset-0 pointer-events-none overflow-hidden z-0">
+            <div class="animated-bg-grid absolute inset-0 opacity-80"></div>
+            <div class="animated-bg-beam absolute -inset-x-1/4 top-1/3 h-64 blur-2xl opacity-75"></div>
+            <div class="ambient-orb absolute -top-20 right-10 w-80 h-80 rounded-full bg-[#E8A864]/12 blur-3xl"></div>
+            <div class="ambient-orb absolute bottom-10 left-1/3 w-96 h-96 rounded-full bg-[#8A5422]/15 blur-3xl" style="animation-delay: -5s;"></div>
+            <div id="inner-menu-particles" class="absolute inset-0 opacity-75"></div>
+        </div>
 
         <!-- SIDEBAR NAVIGASI KHUSUS PC / DESKTOP -->
-        <aside class="hidden md:flex md:w-64 lg:w-72 shrink-0 flex-col justify-between border-r border-[#221F1C] bg-[#161310]/85 p-5 sticky top-0 h-screen">
+        <aside class="hidden md:flex md:w-64 lg:w-72 shrink-0 flex-col justify-between border-r border-[#221F1C] bg-[#161310]/75 backdrop-blur-md p-5 sticky top-0 h-screen z-10">
             <div>
                 <div class="flex items-center gap-3 px-2 mb-6">
                     <div class="w-10 h-10 rounded-2xl bg-[#3C2817] border border-[#E8A864]/30 flex items-center justify-center text-[#E8A864] icon-float-gentle">
@@ -390,7 +399,7 @@
         </aside>
 
         <!-- AREA KONTEN UTAMA (ADAPTIF HP & PC) -->
-        <div class="flex-1 flex flex-col min-w-0">
+        <div class="relative z-10 flex-1 flex flex-col min-w-0">
 
         <!-- ====================================== -->
         <!-- VIEW 1: BARANG                         -->
@@ -411,7 +420,7 @@
                         <div class="px-3 py-2 border-b border-[#2A2520] flex items-center justify-between">
                             <div>
                                 <p class="text-[10px] uppercase tracking-wider text-textMuted font-semibold">Petugas Aktif</p>
-                                <p id="dropdown-operator-name" class="text-[13px] font-semibold text-[#F4F1ED]">Admin</p>
+                                <p id="dropdown-operator-name" class="text-[12.5px] font-semibold text-[#F4F1ED] truncate max-w-[160px]">Admin PBJ</p>
                             </div>
                             <span id="dropdown-role-pill" class="text-[10px] px-2 py-0.5 rounded-full bg-[#3C2817] text-[#E8A864] font-semibold">Admin</span>
                         </div>
@@ -1425,17 +1434,17 @@
         // ==========================================
         // BACKGROUND LIVE PENGADAAN & JAM LOGIN
         // ==========================================
-        function initLiveOfficeBackground() {
-            const container = document.getElementById('live-procurement-particles');
+        function populateFloatingParticles(container, count, seedOffset) {
             if (!container) return;
             const icons = ['package', 'file-text', 'clipboard-check', 'printer', 'archive', 'barcode', 'folder-open', 'box', 'layers'];
             let html = '';
-            for (let i = 0; i < 20; i++) {
-                const iconName = icons[i % icons.length];
-                const leftPct = (i * 5.1 + 2) % 95;
-                const durationSec = 15 + (i % 6) * 3;
-                const delaySec = -(i * 1.9);
-                const sizePx = 18 + (i % 4) * 6;
+            for (let i = 0; i < count; i++) {
+                const idx = i + seedOffset;
+                const iconName = icons[idx % icons.length];
+                const leftPct = (idx * 5.7 + 3) % 94;
+                const durationSec = 15 + (idx % 6) * 3;
+                const delaySec = -(idx * 1.8);
+                const sizePx = 18 + (idx % 4) * 5;
                 html += `<div class="procurement-float-item" style="left:${leftPct}%; animation-duration:${durationSec}s; animation-delay:${delaySec}s;">
                     <i data-lucide="${iconName}" style="width:${sizePx}px; height:${sizePx}px;"></i>
                 </div>`;
@@ -1443,11 +1452,24 @@
             container.innerHTML = html;
         }
 
+        function initLiveOfficeBackground() {
+            populateFloatingParticles(document.getElementById('live-procurement-particles'), 20, 0);
+            populateFloatingParticles(document.getElementById('inner-menu-particles'), 14, 7);
+        }
+
         function startLoginClock() {
             function tick() {
                 const now = new Date();
-                const clockEl = document.getElementById('login-clock-display');
                 const dateEl = document.getElementById('login-date-display');
+                const clockEl = document.getElementById('login-clock-display');
+                if (dateEl) {
+                    dateEl.textContent = now.toLocaleDateString('id-ID', {
+                        weekday: 'long',
+                        day: '2-digit',
+                        month: 'long',
+                        year: 'numeric'
+                    });
+                }
                 if (clockEl) {
                     clockEl.textContent = now.toLocaleTimeString('id-ID', {
                         hour: '2-digit',
@@ -1455,502 +1477,37 @@
                         second: '2-digit'
                     }).replace(/\./g, ':');
                 }
-                if (dateEl) {
-                    dateEl.textContent = now.toLocaleDateString('id-ID', {
-                        weekday: 'long',
-                        day: 'numeric',
-                        month: 'long',
-                        year: 'numeric'
-                    });
-                }
             }
             tick();
-            setInterval(tick, 1000);
+            clearInterval(window._loginClockTimer);
+            window._loginClockTimer = setInterval(tick, 1000);
         }
 
-        // ==========================================
-        // DATA SEED AWAL PER UNIT WILAYAH
-        // ==========================================
-        function createDefaultSeedForWorkspace(wsId) {
-            const ws = getWorkspaceById(wsId);
-            const loc = ws.pbjLocation;
-            const nowIso = new Date().toISOString();
-
-            const seedMap = {
-                kecamatan_cinere: [
-                    { id: 'itm-kec-1', name: 'Kertas HVS A4 80gr', qty: 24, unit: 'rim', location: loc, barcode: 'CNR-KEC-001', cost: 52000, lowStockThreshold: 8, note: 'Kebutuhan cetak surat kecamatan', archived: false },
-                    { id: 'itm-kec-2', name: 'Tinta Printer Epson 003 Hitam', qty: 10, unit: 'botol', location: loc, barcode: 'CNR-KEC-002', cost: 95000, lowStockThreshold: 4, note: 'Loket pelayanan terpadu', archived: false },
-                    { id: 'itm-kec-3', name: 'Boks Arsip Karton', qty: 30, unit: 'pcs', location: loc, barcode: 'CNR-KEC-003', cost: 18000, lowStockThreshold: 10, note: 'Penyimpanan dokumen tahunan', archived: false },
-                    { id: 'itm-kec-4', name: 'Map Batik Dinas', qty: 45, unit: 'pcs', location: loc, barcode: 'CNR-KEC-004', cost: 12000, lowStockThreshold: 15, note: 'Berkas pimpinan kecamatan', archived: false }
-                ],
-                kel_cinere: [
-                    { id: 'itm-kc-1', name: 'Blangko Surat Pengantar', qty: 18, unit: 'paket', location: loc, barcode: 'CNR-KC-001', cost: 35000, lowStockThreshold: 5, note: 'Pelayanan warga Kel. Cinere', archived: false },
-                    { id: 'itm-kc-2', name: 'Kertas HVS F4 75gr', qty: 14, unit: 'rim', location: loc, barcode: 'CNR-KC-002', cost: 56000, lowStockThreshold: 5, note: 'Administrasi kelurahan', archived: false },
-                    { id: 'itm-kc-3', name: 'Baterai Alkaline AA', qty: 20, unit: 'pcs', location: loc, barcode: 'CNR-KC-003', cost: 8000, lowStockThreshold: 6, note: 'Perangkat absensi & mic aula', archived: false }
-                ],
-                kel_gandul: [
-                    { id: 'itm-kg-1', name: 'Kertas HVS A4 80gr', qty: 16, unit: 'rim', location: loc, barcode: 'CNR-KG-001', cost: 52000, lowStockThreshold: 5, note: 'Pelayanan umum Gandul', archived: false },
-                    { id: 'itm-kg-2', name: 'Selotip Bening Besar', qty: 25, unit: 'pcs', location: loc, barcode: 'CNR-KG-002', cost: 11000, lowStockThreshold: 8, note: 'Pengemasan logistik posyandu', archived: false },
-                    { id: 'itm-kg-3', name: 'Tinta Stempel Ungu', qty: 8, unit: 'botol', location: loc, barcode: 'CNR-KG-003', cost: 15000, lowStockThreshold: 3, note: 'Legalisasi dokumen', archived: false }
-                ],
-                kel_pangkalan_jati: [
-                    { id: 'itm-kpj-1', name: 'Kertas HVS A4 75gr', qty: 15, unit: 'rim', location: loc, barcode: 'CNR-KPJ-001', cost: 49000, lowStockThreshold: 5, note: 'Sekretariat Pangkalan Jati', archived: false },
-                    { id: 'itm-kpj-2', name: 'Label Stiker Inventaris', qty: 20, unit: 'pak', location: loc, barcode: 'CNR-KPJ-002', cost: 14000, lowStockThreshold: 5, note: 'Penomoran aset kelurahan', archived: false }
-                ],
-                kel_pangkalan_jati_baru: [
-                    { id: 'itm-kpjb-1', name: 'Kertas HVS F4 80gr', qty: 12, unit: 'rim', location: loc, barcode: 'CNR-KPJB-001', cost: 58000, lowStockThreshold: 4, note: 'Pelayanan terpadu PJB', archived: false },
-                    { id: 'itm-kpjb-2', name: 'Pulpen Gel Hitam (Lusin)', qty: 10, unit: 'kotak', location: loc, barcode: 'CNR-KPJB-002', cost: 28000, lowStockThreshold: 3, note: 'Meja pelayanan warga', archived: false }
-                ]
-            };
-
-            const items = seedMap[wsId] || seedMap.kecamatan_cinere;
-            const activities = items.map(function (it, idx) {
-                return {
-                    id: 'act-init-' + wsId + '-' + idx,
-                    type: 'create',
-                    itemId: it.id,
-                    itemName: it.name,
-                    detail: 'Dengan stok awal (' + it.qty + ' ' + it.unit + ')',
-                    delta: it.qty,
-                    reason: '',
-                    location: loc,
-                    timestamp: nowIso
-                };
-            });
-
-            return {
-                items: items,
-                activities: activities,
-                requests: [],
-                notifications: [],
-                savedFilters: []
-            };
-        }
-
-        // ==========================================
-        // LOAD & SAVE DATABASE LOKAL + REGISTRY
-        // ==========================================
-        function updateGlobalMasterRegistry(wsId, dbPayload) {
-            try {
-                const rawReg = localStorage.getItem(GLOBAL_REGISTRY_KEY);
-                const reg = rawReg ? JSON.parse(rawReg) : {};
-                reg[wsId] = {
-                    updatedAt: new Date().toISOString(),
-                    itemCount: (dbPayload.items || []).length,
-                    requestCount: (dbPayload.requests || []).length
-                };
-                localStorage.setItem(GLOBAL_REGISTRY_KEY, JSON.stringify(reg));
-            } catch (e) {
-                // Abaikan error kuota storage
-            }
-        }
-
-        function loadWorkspaceDatabase(wsId) {
-            state.currentWorkspaceId = wsId;
-            const key = getWorkspaceDbKey(wsId);
-            let parsed = null;
-            try {
-                const raw = localStorage.getItem(key);
-                if (raw) parsed = JSON.parse(raw);
-            } catch (e) {
-                parsed = null;
-            }
-
-            if (!parsed || !Array.isArray(parsed.items)) {
-                parsed = createDefaultSeedForWorkspace(wsId);
-                localStorage.setItem(key, JSON.stringify(parsed));
-            }
-
-            state.items = parsed.items || [];
-            state.activities = parsed.activities || [];
-            state.requests = parsed.requests || [];
-            state.notifications = parsed.notifications || [];
-            state.savedFilters = parsed.savedFilters || [];
-            updateGlobalMasterRegistry(wsId, parsed);
-        }
-
-        function saveState(skipCloudPush) {
-            const wsId = state.currentWorkspaceId;
-            const payload = {
-                items: state.items,
-                activities: state.activities,
-                requests: state.requests,
-                notifications: state.notifications,
-                savedFilters: state.savedFilters
-            };
-            localStorage.setItem(getWorkspaceDbKey(wsId), JSON.stringify(payload));
-            updateGlobalMasterRegistry(wsId, payload);
-
-            if (!skipCloudPush && supabaseClient && supabaseConfig.autoSync) {
-                pushWorkspaceToSupabase(wsId).catch(function () {});
-            }
-        }
-
-        // ==========================================
-        // INTEGRASI SUPABASE POSTGRESQL & REALTIME
-        // ==========================================
-        function updateSupabaseStatusUI(label, isConnected) {
-            const badge = document.getElementById('supabase-conn-badge');
-            const dot = document.getElementById('sync-status-dot');
-            const topLabel = document.getElementById('sync-status-label');
-
-            if (badge) {
-                badge.textContent = isConnected ? 'Terhubung Supabase' : 'Lokal (Offline)';
-                badge.className = isConnected
-                    ? 'text-[10.5px] px-2.5 py-0.5 rounded-full bg-emerald-950/70 text-emerald-300 border border-emerald-700/40 font-semibold'
-                    : 'text-[10.5px] px-2.5 py-0.5 rounded-full bg-[#26221E] text-textMuted font-semibold';
-            }
-            if (dot) {
-                dot.className = isConnected
-                    ? 'w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse'
-                    : 'w-1.5 h-1.5 rounded-full bg-[#E8A864] animate-pulse';
-            }
-            if (topLabel && label) {
-                topLabel.textContent = label;
-            }
-        }
-
-        function loadSupabaseConfig() {
-            try {
-                const raw = localStorage.getItem(SUPABASE_CONFIG_KEY);
-                if (raw) {
-                    const parsed = JSON.parse(raw);
-                    supabaseConfig = {
-                        url: parsed.url || DEFAULT_SUPABASE_CONFIG.url,
-                        anonKey: parsed.anonKey || DEFAULT_SUPABASE_CONFIG.anonKey,
-                        autoSync: parsed.autoSync !== false
-                    };
-                }
-            } catch (e) {
-                supabaseConfig = {
-                    url: DEFAULT_SUPABASE_CONFIG.url,
-                    anonKey: DEFAULT_SUPABASE_CONFIG.anonKey,
-                    autoSync: DEFAULT_SUPABASE_CONFIG.autoSync
-                };
-            }
-
-            const isPlaceholder = !supabaseConfig.url ||
-                !supabaseConfig.anonKey ||
-                supabaseConfig.url.includes('PROJECT_ID_ANDA') ||
-                supabaseConfig.anonKey.includes('ANON_PUBLIC_KEY_ANDA');
-
-            const urlInput = document.getElementById('sb-url-input');
-            const keyInput = document.getElementById('sb-key-input');
-            const autoInput = document.getElementById('sb-autosync-toggle');
-            if (urlInput) urlInput.value = isPlaceholder ? '' : supabaseConfig.url;
-            if (keyInput) keyInput.value = isPlaceholder ? '' : supabaseConfig.anonKey;
-            if (autoInput) autoInput.checked = supabaseConfig.autoSync;
-
-            if (!isPlaceholder && window.supabase) {
-                initSupabaseClient();
-            } else {
-                updateSupabaseStatusUI('Tersinkron Lokal', false);
-            }
-        }
-
-        function initSupabaseClient() {
-            if (!supabaseConfig.url || !supabaseConfig.anonKey || !window.supabase) return;
-            try {
-                supabaseClient = window.supabase.createClient(supabaseConfig.url, supabaseConfig.anonKey);
-                updateSupabaseStatusUI('Supabase Aktif', true);
-                subscribeSupabaseRealtime();
-            } catch (e) {
-                supabaseClient = null;
-                updateSupabaseStatusUI('Gagal Koneksi', false);
-            }
-        }
-
-        function saveSupabaseConfigFromUI() {
-            const url = (document.getElementById('sb-url-input').value || '').trim();
-            const anonKey = (document.getElementById('sb-key-input').value || '').trim();
-            const autoSync = Boolean(document.getElementById('sb-autosync-toggle').checked);
-
-            supabaseConfig = { url: url, anonKey: anonKey, autoSync: autoSync };
-            localStorage.setItem(SUPABASE_CONFIG_KEY, JSON.stringify(supabaseConfig));
-
-            if (url && anonKey) {
-                initSupabaseClient();
-                manualSyncNow();
-                showToast('Konfigurasi Supabase disimpan');
-            } else {
-                supabaseClient = null;
-                updateSupabaseStatusUI('Tersinkron Lokal', false);
-                showToast('Mode penyimpanan lokal diaktifkan');
-            }
-        }
-
-        async function pushWorkspaceToSupabase(wsId) {
-            if (!supabaseClient) return;
-            const ws = getWorkspaceById(wsId);
-            await supabaseClient.from('workspaces').upsert({
-                id: ws.id,
-                short_name: ws.shortName,
-                full_name: ws.fullName,
-                pbj_location: ws.pbjLocation,
-                is_master_admin: ws.isMasterAdmin
-            });
-
-            // Sinkronkan daftar akun bawaan unit (Admin/Petugas & Pegawai) ke tabel user_accounts
-            const defaultAccounts = WORKSPACES.flatMap(function (w) {
-                return [
-                    {
-                        id: 'acc-op-' + w.id,
-                        workspace_id: w.id,
-                        role: 'operator',
-                        full_name: w.defaultOperator,
-                        division: w.pbjLocation,
-                        pin: w.pin,
-                        is_master_admin: Boolean(w.isMasterAdmin),
-                        last_login_at: null
-                    },
-                    {
-                        id: 'acc-peg-' + w.id,
-                        workspace_id: w.id,
-                        role: 'pegawai',
-                        full_name: w.defaultPegawai,
-                        division: w.defaultDivision,
-                        pin: PEGAWAI_DEFAULT_PIN,
-                        is_master_admin: false,
-                        last_login_at: null
-                    }
-                ];
-            });
-            await supabaseClient.from('user_accounts').upsert(defaultAccounts, { onConflict: 'id', ignoreDuplicates: true });
-
-            if (state.session) {
-                const activeAccId = 'acc-' + state.session.role + '-' + state.session.workspaceId + '-' +
-                    state.session.operatorName.toLowerCase().replace(/[^a-z0-9]+/g, '_');
-                await supabaseClient.from('user_accounts').upsert({
-                    id: activeAccId,
-                    workspace_id: state.session.workspaceId,
-                    role: state.session.role,
-                    full_name: state.session.operatorName,
-                    division: state.session.division || ws.pbjLocation,
-                    pin: state.session.role === 'operator' ? getWorkspaceById(state.session.workspaceId).pin : PEGAWAI_DEFAULT_PIN,
-                    is_master_admin: Boolean(state.session.isMasterAdmin),
-                    last_login_at: new Date().toISOString()
-                });
-            }
-
-            if (state.items.length > 0) {
-                const itemRows = state.items.map(function (it) {
-                    return {
-                        id: it.id,
-                        workspace_id: wsId,
-                        name: it.name,
-                        qty: Number(it.qty || 0),
-                        unit: it.unit || 'pcs',
-                        location: it.location || ws.pbjLocation,
-                        barcode: it.barcode || '',
-                        cost: Number(it.cost || 0),
-                        low_stock_threshold: Number(it.lowStockThreshold || 0),
-                        note: it.note || '',
-                        photo_url: it.photoUrl || '',
-                        archived: Boolean(it.archived),
-                        updated_at: new Date().toISOString()
-                    };
-                });
-                await supabaseClient.from('items').upsert(itemRows);
-            }
-
-            if (state.requests.length > 0) {
-                const reqRows = state.requests.map(function (r) {
-                    return {
-                        id: r.id,
-                        workspace_id: wsId,
-                        item_id: r.itemId,
-                        item_name: r.itemName,
-                        qty: Number(r.qty || 0),
-                        unit: r.unit || 'pcs',
-                        requester_name: r.requesterName,
-                        division: r.division,
-                        note: r.note || '',
-                        status: r.status,
-                        processed_by: r.processedBy || null,
-                        created_at: r.createdAt || new Date().toISOString(),
-                        processed_at: r.processedAt || null
-                    };
-                });
-                await supabaseClient.from('item_requests').upsert(reqRows);
-            }
-
-            if (state.activities.length > 0) {
-                const actRows = state.activities.slice(0, 60).map(function (a) {
-                    return {
-                        id: a.id,
-                        workspace_id: wsId,
-                        type: a.type,
-                        item_id: a.itemId || '',
-                        item_name: a.itemName,
-                        detail: a.detail || '',
-                        delta: Number(a.delta || 0),
-                        reason: a.reason || '',
-                        location: a.location || ws.pbjLocation,
-                        created_at: a.timestamp || new Date().toISOString()
-                    };
-                });
-                await supabaseClient.from('activities').upsert(actRows);
-            }
-
-            if (state.notifications.length > 0) {
-                const notifRows = state.notifications.slice(0, 50).map(function (n) {
-                    return {
-                        id: n.id,
-                        workspace_id: wsId,
-                        recipient_name: n.recipientName,
-                        title: n.title,
-                        message: n.message,
-                        status: n.status || 'info',
-                        is_read: Boolean(n.read),
-                        created_at: n.createdAt || new Date().toISOString()
-                    };
-                });
-                await supabaseClient.from('notifications').upsert(notifRows);
-            }
-        }
-
-        async function pullWorkspaceFromSupabase(wsId) {
-            if (!supabaseClient) return;
-            const resAccounts = await supabaseClient.from('user_accounts').select('*');
-            if (!resAccounts.error && Array.isArray(resAccounts.data) && resAccounts.data.length > 0) {
-                dynamicAccounts = resAccounts.data;
-            }
-
-            const resItems = await supabaseClient.from('items').select('*').eq('workspace_id', wsId);
-            if (!resItems.error && Array.isArray(resItems.data)) {
-                if (resItems.data.length === 0 && state.items.length > 0) {
-                    await pushWorkspaceToSupabase(wsId);
-                    return;
-                }
-                if (resItems.data.length > 0) {
-                    state.items = resItems.data.map(function (row) {
-                        return {
-                            id: row.id,
-                            name: row.name,
-                            qty: Number(row.qty || 0),
-                            unit: row.unit || 'pcs',
-                            location: row.location,
-                            barcode: row.barcode || '',
-                            cost: Number(row.cost || 0),
-                            lowStockThreshold: Number(row.low_stock_threshold || 0),
-                            note: row.note || '',
-                            photoUrl: row.photo_url || '',
-                            archived: Boolean(row.archived)
-                        };
-                    });
-                }
-            }
-
-            const resReqs = await supabaseClient.from('item_requests').select('*').eq('workspace_id', wsId).order('created_at', { ascending: false });
-            if (!resReqs.error && Array.isArray(resReqs.data)) {
-                state.requests = resReqs.data.map(function (r) {
-                    return {
-                        id: r.id,
-                        itemId: r.item_id,
-                        itemName: r.item_name,
-                        qty: Number(r.qty || 0),
-                        unit: r.unit || 'pcs',
-                        requesterName: r.requester_name,
-                        division: r.division,
-                        note: r.note || '',
-                        status: r.status,
-                        processedBy: r.processed_by,
-                        createdAt: r.created_at,
-                        processedAt: r.processed_at
-                    };
-                });
-            }
-
-            const resNotifs = await supabaseClient.from('notifications').select('*').eq('workspace_id', wsId).order('created_at', { ascending: false });
-            if (!resNotifs.error && Array.isArray(resNotifs.data)) {
-                state.notifications = resNotifs.data.map(function (n) {
-                    return {
-                        id: n.id,
-                        recipientName: n.recipient_name,
-                        title: n.title,
-                        message: n.message,
-                        status: n.status,
-                        read: Boolean(n.is_read),
-                        createdAt: n.created_at
-                    };
-                });
-            }
-
-            saveState(true);
-            renderAll();
-        }
-
-        function subscribeSupabaseRealtime() {
-            if (!supabaseClient) return;
-            if (supabaseRealtimeChannel) {
-                supabaseClient.removeChannel(supabaseRealtimeChannel);
-            }
-            supabaseRealtimeChannel = supabaseClient
-                .channel('cinere-realtime-sync')
-                .on('postgres_changes', { event: '*', schema: 'public', table: 'user_accounts' }, function () {
-                    pullWorkspaceFromSupabase(state.currentWorkspaceId).catch(function () {});
-                })
-                .on('postgres_changes', { event: '*', schema: 'public', table: 'items' }, function () {
-                    pullWorkspaceFromSupabase(state.currentWorkspaceId).catch(function () {});
-                })
-                .on('postgres_changes', { event: '*', schema: 'public', table: 'item_requests' }, function () {
-                    pullWorkspaceFromSupabase(state.currentWorkspaceId).catch(function () {});
-                })
-                .on('postgres_changes', { event: '*', schema: 'public', table: 'notifications' }, function () {
-                    pullWorkspaceFromSupabase(state.currentWorkspaceId).catch(function () {});
-                })
-                .subscribe();
-        }
-
-        async function manualSyncNow() {
-            saveState(true);
-            if (supabaseClient) {
-                updateSupabaseStatusUI('Menyinkronkan...', true);
-                try {
-                    await pushWorkspaceToSupabase(state.currentWorkspaceId);
-                    await pullWorkspaceFromSupabase(state.currentWorkspaceId);
-                    updateSupabaseStatusUI('Supabase Tersinkron', true);
-                    showToast('Database berhasil disinkronkan dengan Supabase');
-                } catch (e) {
-                    updateSupabaseStatusUI('Gagal Sinkron', false);
-                    showToast('Gagal menghubungi Supabase, data aman di lokal');
-                }
-            } else {
-                updateSupabaseStatusUI('Tersinkron Lokal', false);
-                showToast('Database lokal semua unit tersinkron');
-            }
-        }
-
-        // ==========================================
-        // AUTENTIKASI LOGIN & HAK AKSES PERAN
-        // ==========================================
         function setLoginRole(role) {
             state.loginRole = role;
-            const btnOp = document.getElementById('role-btn-operator');
-            const btnPeg = document.getElementById('role-btn-pegawai');
+            const opBtn = document.getElementById('role-btn-operator');
+            const pegBtn = document.getElementById('role-btn-pegawai');
             const descEl = document.getElementById('login-role-desc');
-            const divWrap = document.getElementById('login-division-wrapper');
+            const divWrapper = document.getElementById('login-division-wrapper');
             const pinLabel = document.getElementById('login-pin-label');
 
             if (role === 'operator') {
-                btnOp.className = 'py-2.5 rounded-full text-[12px] font-semibold transition-all bg-[#38332E] text-[#E8A864] shadow';
-                btnPeg.className = 'py-2.5 rounded-full text-[12px] font-semibold transition-all text-textMuted hover:text-[#F4F1ED]';
+                opBtn.className = 'py-2.5 rounded-full text-[12px] font-semibold transition-all bg-[#38332E] text-[#E8A864] shadow';
+                pegBtn.className = 'py-2.5 rounded-full text-[12px] font-semibold transition-all text-textMuted hover:text-[#F4F1ED]';
                 descEl.innerHTML = 'Masuk sebagai <strong class="text-[#F4F1ED]">Admin Kecamatan</strong> atau <strong class="text-[#F4F1ED]">Petugas Kelurahan</strong> untuk mengelola stok ruangan PBJ dan menyetujui permintaan barang.';
-                divWrap.classList.add('hidden');
-                pinLabel.textContent = 'PIN Akses Unit (6 Digit)';
+                divWrapper.classList.add('hidden');
+                pinLabel.textContent = 'PIN Akses Unit';
             } else {
-                btnPeg.className = 'py-2.5 rounded-full text-[12px] font-semibold transition-all bg-[#38332E] text-[#E8A864] shadow';
-                btnOp.className = 'py-2.5 rounded-full text-[12px] font-semibold transition-all text-textMuted hover:text-[#F4F1ED]';
-                descEl.innerHTML = 'Masuk sebagai <strong class="text-[#F4F1ED]">Pegawai Kecamatan / Kelurahan</strong> untuk mengecek stok tersedia dan mengajukan permintaan barang ke Ruangan PBJ.';
-                divWrap.classList.remove('hidden');
-                pinLabel.textContent = 'PIN Pegawai (6 Digit)';
+                pegBtn.className = 'py-2.5 rounded-full text-[12px] font-semibold transition-all bg-[#38332E] text-[#E8A864] shadow';
+                opBtn.className = 'py-2.5 rounded-full text-[12px] font-semibold transition-all text-textMuted hover:text-[#F4F1ED]';
+                descEl.innerHTML = 'Masuk sebagai <strong class="text-[#F4F1ED]">Pegawai</strong> untuk melihat ketersediaan barang ruangan PBJ dan mengajukan permintaan kebutuhan kerja.';
+                divWrapper.classList.remove('hidden');
+                pinLabel.textContent = 'PIN Pegawai';
             }
             onLoginWorkspaceChange();
         }
 
         function onLoginWorkspaceChange() {
-            const wsId = document.getElementById('login-workspace-select').value;
-            const ws = getWorkspaceById(wsId);
             const nameInput = document.getElementById('login-operator-name');
             const divInput = document.getElementById('login-division-name');
 
@@ -1958,17 +1515,131 @@
                 nameInput.value = '';
             }
             if (divInput) {
-                divInput.value = ws.defaultDivision;
+                divInput.value = '';
+                divInput.placeholder = '-';
                 divInput.readOnly = true;
             }
             document.getElementById('login-error-box').classList.add('hidden');
         }
 
+        function resolveEmployeeDivisionByName(wsId, typedName) {
+            const ws = getWorkspaceById(wsId);
+            const cleanName = (typedName || '').trim().toLowerCase();
+            if (!cleanName) return '';
+
+            const exactDynamic = dynamicAccounts.find(function (acc) {
+                return acc.workspace_id === wsId &&
+                    acc.role === 'pegawai' &&
+                    (acc.full_name || '').trim().toLowerCase() === cleanName &&
+                    acc.division;
+            });
+            if (exactDynamic) return exactDynamic.division;
+
+            if (cleanName.length >= 2) {
+                const partialDynamic = dynamicAccounts.find(function (acc) {
+                    return acc.workspace_id === wsId &&
+                        acc.role === 'pegawai' &&
+                        (acc.full_name || '').trim().toLowerCase().includes(cleanName) &&
+                        acc.division;
+                });
+                if (partialDynamic) return partialDynamic.division;
+            }
+
+            if ((ws.defaultPegawai || '').trim().toLowerCase().includes(cleanName)) {
+                return ws.defaultDivision;
+            }
+
+            return ws.defaultDivision;
+        }
+
+        function onLoginNameInput() {
+            if (state.loginRole !== 'pegawai') return;
+            const wsId = document.getElementById('login-workspace-select').value;
+            const nameVal = (document.getElementById('login-operator-name').value || '').trim();
+            const divInput = document.getElementById('login-division-name');
+            if (!divInput) return;
+
+            if (nameVal.length > 0) {
+                divInput.value = resolveEmployeeDivisionByName(wsId, nameVal);
+                divInput.readOnly = true;
+            } else {
+                divInput.value = '';
+            }
+        }
+
         function handleLoginSubmit(event) {
-// ... existing code ... -->
+            event.preventDefault();
+            const wsId = document.getElementById('login-workspace-select').value;
+            const ws = getWorkspaceById(wsId);
+            const operatorName = (document.getElementById('login-operator-name').value || '').trim();
+            const pinVal = (document.getElementById('login-pin-input').value || '').trim();
+            const errBox = document.getElementById('login-error-box');
+
+            if (!operatorName) {
+                errBox.textContent = 'Silakan ketik Nama Petugas / Pegawai terlebih dahulu.';
+                errBox.classList.remove('hidden');
+                return;
+            }
+
+            let expectedPin = state.loginRole === 'operator' ? ws.pin : PEGAWAI_DEFAULT_PIN;
+            const matchedAcc = dynamicAccounts.find(function (acc) {
+                return acc.workspace_id === wsId &&
+                    acc.role === state.loginRole &&
+                    (acc.full_name || '').trim().toLowerCase() === operatorName.toLowerCase();
+            });
+            if (matchedAcc && matchedAcc.pin) {
+                expectedPin = matchedAcc.pin;
+            }
+
+            if (pinVal !== expectedPin) {
+                errBox.textContent = state.loginRole === 'operator'
+                    ? 'PIN Akses Unit tidak sesuai untuk ' + ws.shortName + '.'
+                    : 'PIN Pegawai tidak sesuai.';
+                errBox.classList.remove('hidden');
+                return;
+            }
+
+            errBox.classList.add('hidden');
+            const lockedDivision = state.loginRole === 'pegawai'
+                ? resolveEmployeeDivisionByName(wsId, operatorName)
+                : ws.pbjLocation;
+
+            state.session = {
+                workspaceId: wsId,
+                role: state.loginRole,
+                operatorName: operatorName,
+                division: lockedDivision,
+                isMasterAdmin: state.loginRole === 'operator' && Boolean(ws.isMasterAdmin)
+            };
+
+            localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(state.session));
+            loadWorkspaceDatabase(wsId);
+
+            document.getElementById('login-screen').classList.add('hidden');
+            document.getElementById('app-shell').classList.remove('hidden');
+
+            applyRolePermissionsUI();
+            switchTab('items');
+            renderAll();
+
+            if (supabaseClient && supabaseConfig.autoSync) {
+                pushWorkspaceToSupabase(wsId).catch(function () {});
+                pullWorkspaceFromSupabase(wsId).catch(function () {});
+            }
+
+            showToast('Selamat datang, ' + operatorName);
+        }
+
+        function logoutUser() {
+            closeAllPopovers();
+            stopLiveCamera();
+            localStorage.removeItem(SESSION_STORAGE_KEY);
+            state.session = null;
             exitSelectionMode();
             const nameInput = document.getElementById('login-operator-name');
             if (nameInput) nameInput.value = '';
+            const divInput = document.getElementById('login-division-name');
+            if (divInput) divInput.value = '';
             document.getElementById('login-pin-input').value = '';
             document.getElementById('app-shell').classList.add('hidden');
             document.getElementById('login-screen').classList.remove('hidden');
@@ -2070,6 +1741,19 @@
             });
         }
 
+        function toggleDropdownMenu(id, event) {
+            if (event) event.stopPropagation();
+            const target = document.getElementById(id);
+            if (!target) return;
+            const isHidden = target.classList.contains('hidden');
+            closeAllPopovers();
+            if (isHidden) target.classList.remove('hidden');
+        }
+
+        document.addEventListener('click', function () {
+            closeAllPopovers();
+        });
+
         function switchTab(tabName) {
             closeAllPopovers();
             if (tabName !== 'scan' && cameraStream) {
@@ -2119,6 +1803,928 @@
             if (tabName === 'reports') renderReports();
             if (window.lucide) window.lucide.createIcons();
         }
+
+        // ==========================================
+        // FILTER, LOKASI, & RENDER KATALOG BARANG
+        // ==========================================
+        function setSortOption(opt) {
+            state.sortOption = opt;
+            ['newest', 'name_asc', 'qty_desc', 'qty_asc'].forEach(function (k) {
+                const el = document.getElementById('sort-check-' + k);
+                if (el) el.classList.toggle('hidden', k !== opt);
+            });
+            closeAllPopovers();
+            renderItems();
+        }
+
+        function setStatusFilter(status) {
+            state.statusFilter = status;
+            ['active', 'low', 'out', 'archived'].forEach(function (k) {
+                const el = document.getElementById('filter-check-' + k);
+                if (el) el.classList.toggle('hidden', k !== status);
+            });
+            const labels = { active: 'Filter', low: 'Stok menipis', out: 'Stok habis', archived: 'Arsip' };
+            document.getElementById('active-filter-label').textContent = labels[status] || 'Filter';
+            closeAllPopovers();
+            renderItems();
+        }
+
+        function renderLocationDropdown() {
+            const ws = getCurrentWorkspace();
+            const listEl = document.getElementById('location-options-list');
+            const labelEl = document.getElementById('active-location-label');
+            const locs = ['ALL', ws.pbjLocation];
+            state.items.forEach(function (it) {
+                if (it.location && !locs.includes(it.location)) locs.push(it.location);
+            });
+            if (labelEl) {
+                labelEl.textContent = state.locationFilter === 'ALL' ? ws.pbjLocation : state.locationFilter;
+            }
+            if (listEl) {
+                listEl.innerHTML = locs.map(function (loc) {
+                    const active = state.locationFilter === loc;
+                    const display = loc === 'ALL' ? 'Semua (' + ws.pbjLocation + ')' : loc;
+                    return `<button onclick="setLocationFilter('${loc.replace(/'/g, "\\'")}')" class="w-full text-left px-3 py-2 rounded-xl text-[12.5px] hover:bg-[#2A2520] flex justify-between items-center ${active ? 'text-[#E8A864] font-semibold' : 'text-[#D6CFC7]'}">
+                        <span class="truncate pr-2">${display}</span>
+                        <span>${active ? '✓' : ''}</span>
+                    </button>`;
+                }).join('');
+            }
+        }
+
+        function setLocationFilter(loc) {
+            state.locationFilter = loc;
+            renderLocationDropdown();
+            closeAllPopovers();
+            renderItems();
+        }
+
+        function renderSavedFiltersList() {
+            const box = document.getElementById('saved-filters-list');
+            if (!box) return;
+            if (!state.savedFilters || state.savedFilters.length === 0) {
+                box.innerHTML = '<p class="text-[12.5px] text-[#8A827A] py-1">Belum ada filter tersimpan</p>';
+                return;
+            }
+            box.innerHTML = state.savedFilters.map(function (f, idx) {
+                return `<div class="flex items-center justify-between px-2.5 py-1.5 rounded-xl hover:bg-[#2A2520] text-[12.5px]">
+                    <button onclick="applySavedFilterPreset(${idx})" class="text-left text-[#F4F1ED] truncate flex-1">${f.label}</button>
+                    <button onclick="deleteSavedFilterPreset(${idx})" class="text-textMuted hover:text-red-400 ml-2 text-[11px]">✕</button>
+                </div>`;
+            }).join('');
+        }
+
+        function saveCurrentFilterPreset() {
+            const q = (document.getElementById('search-input').value || '').trim();
+            const label = (q ? '"' + q + '" • ' : '') + state.statusFilter.toUpperCase();
+            state.savedFilters.push({ label: label, query: q, statusFilter: state.statusFilter, sortOption: state.sortOption });
+            saveState();
+            renderSavedFiltersList();
+            showToast('Preset filter disimpan');
+        }
+
+        function applySavedFilterPreset(idx) {
+            const f = state.savedFilters[idx];
+            if (!f) return;
+            document.getElementById('search-input').value = f.query || '';
+            setSortOption(f.sortOption || 'newest');
+            setStatusFilter(f.statusFilter || 'active');
+        }
+
+        function deleteSavedFilterPreset(idx) {
+            state.savedFilters.splice(idx, 1);
+            saveState();
+            renderSavedFiltersList();
+        }
+
+        function getFilteredItems() {
+            const q = ((document.getElementById('search-input') && document.getElementById('search-input').value) || '').trim().toLowerCase();
+            let list = state.items.filter(function (it) {
+                if (state.statusFilter === 'archived') {
+                    if (!it.archived) return false;
+                } else {
+                    if (it.archived) return false;
+                    if (state.statusFilter === 'low' && !(it.lowStockThreshold > 0 && Number(it.qty) <= Number(it.lowStockThreshold))) return false;
+                    if (state.statusFilter === 'out' && Number(it.qty) > 0) return false;
+                }
+                if (state.locationFilter !== 'ALL' && it.location !== state.locationFilter) return false;
+                if (q) {
+                    const matchName = (it.name || '').toLowerCase().includes(q);
+                    const matchBc = (it.barcode || '').toLowerCase().includes(q);
+                    if (!matchName && !matchBc) return false;
+                }
+                return true;
+            });
+
+            if (state.sortOption === 'name_asc') list.sort(function (a, b) { return a.name.localeCompare(b.name); });
+            if (state.sortOption === 'qty_desc') list.sort(function (a, b) { return Number(b.qty) - Number(a.qty); });
+            if (state.sortOption === 'qty_asc') list.sort(function (a, b) { return Number(a.qty) - Number(b.qty); });
+            return list;
+        }
+
+        function renderItems() {
+            const container = document.getElementById('items-list-container');
+            if (!container) return;
+            const isPegawai = state.session && state.session.role === 'pegawai';
+            const filtered = getFilteredItems();
+            renderSavedFiltersList();
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="col-span-full bg-[#1C1917] border border-[#282420] rounded-3xl p-8 text-center">
+                    <p class="text-[14px] font-semibold text-[#F4F1ED]">Tidak ada barang ditemukan</p>
+                    <p class="text-[12px] text-textMuted mt-1">Ubah kata kunci pencarian atau tambahkan barang baru ke ruangan PBJ.</p>
+                </div>`;
+                if (window.lucide) window.lucide.createIcons();
+                return;
+            }
+
+            container.innerHTML = filtered.map(function (it, idx) {
+                const isLow = !it.archived && it.lowStockThreshold > 0 && Number(it.qty) <= Number(it.lowStockThreshold);
+                const isOut = !it.archived && Number(it.qty) <= 0;
+                const isSelected = state.selectedIds.has(it.id);
+                const delay = Math.min(idx * 35, 280);
+
+                const thumbHtml = it.photoUrl
+                    ? `<img src="${it.photoUrl}" alt="${it.name}" class="w-full h-full object-cover">`
+                    : `<i data-lucide="package" class="w-5 h-5 text-[#E8A864]"></i>`;
+
+                const rightControl = state.selectionMode
+                    ? `<div class="w-6 h-6 rounded-full border ${isSelected ? 'bg-[#E8A864] border-[#E8A864] text-[#1C130B]' : 'border-[#4A433C]'} flex items-center justify-center text-[12px] font-bold shrink-0">${isSelected ? '✓' : ''}</div>`
+                    : (isPegawai
+                        ? `<button onclick="event.stopPropagation(); openRequestModal('${it.id}')" ${isOut ? 'disabled' : ''} class="px-3 py-1.5 rounded-2xl ${isOut ? 'bg-[#26221E] text-[#787069] cursor-not-allowed' : 'bg-[#46301C] hover:bg-[#593D24] text-[#E8A864]'} text-[11.5px] font-semibold shrink-0">${isOut ? 'Habis' : 'Minta'}</button>`
+                        : `<button onclick="event.stopPropagation(); openQuickMenu('${it.id}')" class="interactive-icon-btn w-9 h-9 rounded-2xl bg-[#26221E] hover:bg-[#322C27] flex items-center justify-center text-[#E8A864] font-semibold text-[13px] shrink-0" title="Ubah Cepat">+/-</button>`);
+
+                return `<div onclick="handleItemCardClick('${it.id}')" style="animation-delay:${delay}ms;" class="card-stagger item-card-hover bg-[#1C1917] hover:bg-[#231F1C] border ${isSelected ? 'border-[#E8A864]' : 'border-[#282420]'} rounded-3xl p-4 flex items-center justify-between gap-3 cursor-pointer">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="item-icon-box w-11 h-11 rounded-2xl bg-[#28211A] border border-[#322B24] overflow-hidden flex items-center justify-center shrink-0">
+                            ${thumbHtml}
+                        </div>
+                        <div class="min-w-0">
+                            <h3 class="text-[14.5px] font-semibold text-[#F4F1ED] truncate">${it.name}</h3>
+                            <div class="flex items-center gap-2 mt-0.5 flex-wrap">
+                                <span class="text-[12.5px] font-semibold ${isOut ? 'text-red-400' : (isLow ? 'text-amber-300' : 'text-[#E8A864]')}">${it.qty} ${it.unit}</span>
+                                ${isLow && !isOut ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-950/70 text-amber-300 border border-amber-700/40">Menipis</span>' : ''}
+                                ${isOut ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-red-950/70 text-red-300 border border-red-700/40">Habis</span>' : ''}
+                            </div>
+                        </div>
+                    </div>
+                    ${rightControl}
+                </div>`;
+            }).join('');
+
+            if (state.selectionMode) updateBulkSelectionBarUI();
+            if (window.lucide) window.lucide.createIcons();
+        }
+
+        function handleItemCardClick(itemId) {
+            if (state.selectionMode) {
+                if (state.selectedIds.has(itemId)) state.selectedIds.delete(itemId);
+                else state.selectedIds.add(itemId);
+                renderItems();
+                return;
+            }
+            if (state.session && state.session.role === 'pegawai') {
+                openRequestModal(itemId);
+                return;
+            }
+            openItemDetailModal(itemId);
+        }
+
+        // ==========================================
+        // SELEKSI MASSAL (ADMIN/PETUGAS)
+        // ==========================================
+        function enterSelectionMode() {
+            state.selectionMode = true;
+            state.selectedIds.clear();
+            document.getElementById('admin-top-pill').classList.add('hidden');
+            document.getElementById('btn-done-selection').classList.remove('hidden');
+            document.getElementById('bulk-action-bar').classList.remove('hidden');
+            renderItems();
+        }
+
+        function exitSelectionMode() {
+            state.selectionMode = false;
+            state.selectedIds.clear();
+            if (state.session && state.session.role !== 'pegawai') {
+                document.getElementById('admin-top-pill').classList.remove('hidden');
+            }
+            document.getElementById('btn-done-selection').classList.add('hidden');
+            document.getElementById('bulk-action-bar').classList.add('hidden');
+            renderItems();
+        }
+
+        function toggleSelectAllItems() {
+            const visible = getFilteredItems();
+            if (state.selectedIds.size === visible.length) {
+                state.selectedIds.clear();
+            } else {
+                visible.forEach(function (it) { state.selectedIds.add(it.id); });
+            }
+            renderItems();
+        }
+
+        function updateBulkSelectionBarUI() {
+            const visible = getFilteredItems();
+            const count = state.selectedIds.size;
+            document.getElementById('btn-select-all-label').textContent = 'Pilih semua (' + visible.length + ')';
+            document.getElementById('selected-count-label').textContent = count + ' dipilih';
+            ['bulk-btn-add', 'bulk-btn-out', 'bulk-btn-archive', 'bulk-btn-restore'].forEach(function (btnId) {
+                const btn = document.getElementById(btnId);
+                if (!btn) return;
+                btn.disabled = count === 0;
+                btn.className = count > 0
+                    ? 'py-3 rounded-2xl bg-[#46301C] hover:bg-[#593D24] text-[#E8A864] font-semibold text-[13.5px] transition'
+                    : 'py-3 rounded-2xl bg-[#26221E] text-[#787069] font-semibold text-[13.5px] transition';
+            });
+        }
+
+        function bulkArchiveSelected(archiveFlag) {
+            state.items.forEach(function (it) {
+                if (state.selectedIds.has(it.id)) it.archived = archiveFlag;
+            });
+            saveState();
+            showToast(archiveFlag ? 'Barang terpilih diarsipkan' : 'Barang terpilih dipulihkan');
+            exitSelectionMode();
+        }
+
+        // ==========================================
+        // MENU CEPAT (+/-), DETAIL BARANG, & NUMPAD
+        // ==========================================
+        function openQuickMenu(itemId) {
+            const it = state.items.find(function (x) { return x.id === itemId; });
+            if (!it) return;
+            state.activeItemId = itemId;
+            document.getElementById('quick-modal-title').textContent = it.name;
+            document.getElementById('quick-modal-stock').textContent = 'Stok saat ini: ' + it.qty + ' ' + it.unit;
+            document.getElementById('quick-archive-label').textContent = it.archived ? 'Pulihkan dari arsip' : 'Arsipkan...';
+            document.getElementById('quick-action-modal').classList.remove('hidden');
+            if (window.lucide) window.lucide.createIcons();
+        }
+
+        function closeQuickMenu() {
+            document.getElementById('quick-action-modal').classList.add('hidden');
+        }
+
+        function executeQuickDelta(delta) {
+            const it = state.items.find(function (x) { return x.id === state.activeItemId; });
+            if (!it) return;
+            if (delta < 0 && Number(it.qty) + delta < 0) {
+                showToast('Stok tidak mencukupi');
+                return;
+            }
+            it.qty = Number(it.qty) + delta;
+            state.activities.unshift({
+                id: 'act-' + Date.now(),
+                type: delta > 0 ? 'in' : 'out',
+                itemId: it.id,
+                itemName: it.name,
+                detail: (delta > 0 ? '+' : '') + delta + ' ' + it.unit + ' (Penyesuaian cepat)',
+                delta: delta,
+                reason: delta < 0 ? 'Distribusi Pelayanan' : '',
+                location: it.location || getCurrentWorkspace().pbjLocation,
+                timestamp: new Date().toISOString()
+            });
+            saveState();
+            closeQuickMenu();
+            renderAll();
+            showToast('Stok ' + it.name + ' diperbarui');
+        }
+
+        function openNumpadFromQuick(mode) {
+            closeQuickMenu();
+            openNumpadSheet(mode, state.activeItemId);
+        }
+
+        function toggleArchiveFromQuick() {
+            const it = state.items.find(function (x) { return x.id === state.activeItemId; });
+            if (!it) return;
+            it.archived = !it.archived;
+            saveState();
+            closeQuickMenu();
+            renderAll();
+            showToast(it.archived ? 'Barang diarsipkan' : 'Barang dipulihkan');
+        }
+
+        function openItemDetailModal(itemId) {
+            const it = state.items.find(function (x) { return x.id === itemId; });
+            if (!it) return;
+            state.activeItemId = itemId;
+            document.getElementById('detail-item-title').textContent = it.name;
+            document.getElementById('detail-item-qty').textContent = it.qty + ' ' + it.unit;
+            document.getElementById('detail-item-location').textContent = (it.location || getCurrentWorkspace().pbjLocation).toUpperCase();
+            document.getElementById('detail-spec-unit').textContent = it.unit || 'pcs';
+            document.getElementById('detail-spec-barcode').textContent = it.barcode || '-';
+            document.getElementById('detail-spec-cost').textContent = formatRupiah(it.cost || 0);
+            document.getElementById('detail-spec-threshold').textContent = it.lowStockThreshold || 0;
+            document.getElementById('detail-spec-note').textContent = it.note || '-';
+
+            const photoBox = document.getElementById('detail-item-photo-box');
+            photoBox.innerHTML = it.photoUrl
+                ? `<img src="${it.photoUrl}" alt="${it.name}" class="w-full h-full object-cover">`
+                : `<i data-lucide="box" class="w-12 h-12 text-[#574D43]"></i>`;
+
+            document.getElementById('item-detail-modal').classList.remove('hidden');
+            if (window.lucide) window.lucide.createIcons();
+        }
+
+        function closeItemDetailModal() {
+            document.getElementById('item-detail-modal').classList.add('hidden');
+        }
+
+        function openNumpadSheet(mode, itemId) {
+            state.numpadMode = mode;
+            state.numpadIsBulk = false;
+            state.activeItemId = itemId;
+            state.numpadValue = '0';
+            state.numpadReason = 'Distribusi Pelayanan';
+
+            const it = state.items.find(function (x) { return x.id === itemId; });
+            if (!it) return;
+
+            const titles = { in: 'Tambah stok', out: 'Keluarkan stok', count: 'Hitung fisik (Opname)', threshold: 'Atur batas stok menipis' };
+            document.getElementById('numpad-sheet-title').textContent = titles[mode] || 'Sesuaikan stok';
+            document.getElementById('numpad-item-subtitle').textContent = it.name + ' • ' + (it.location || getCurrentWorkspace().pbjLocation);
+            document.getElementById('numpad-current-stock-info').textContent = 'Jumlah saat ini: ' + it.qty + ' ' + it.unit;
+            document.getElementById('numpad-display-value').textContent = '0';
+            document.getElementById('numpad-note-input').value = '';
+            document.getElementById('numpad-reason-section').classList.toggle('hidden', mode !== 'out');
+            document.getElementById('numpad-btn-all').classList.toggle('hidden', mode !== 'out');
+            document.getElementById('numpad-modal').classList.remove('hidden');
+            if (window.lucide) window.lucide.createIcons();
+        }
+
+        function openBulkNumpad(mode) {
+            state.numpadMode = mode;
+            state.numpadIsBulk = true;
+            state.numpadValue = '0';
+            document.getElementById('numpad-sheet-title').textContent = mode === 'in' ? 'Tambah stok massal' : 'Keluarkan stok massal';
+            document.getElementById('numpad-item-subtitle').textContent = state.selectedIds.size + ' barang dipilih';
+            document.getElementById('numpad-current-stock-info').textContent = 'Diterapkan ke seluruh item terpilih';
+            document.getElementById('numpad-display-value').textContent = '0';
+            document.getElementById('numpad-reason-section').classList.toggle('hidden', mode !== 'out');
+            document.getElementById('numpad-btn-all').classList.add('hidden');
+            document.getElementById('numpad-modal').classList.remove('hidden');
+        }
+
+        function closeNumpadSheet() {
+            document.getElementById('numpad-modal').classList.add('hidden');
+        }
+
+        function pressNumpadKey(ch) {
+            if (ch === '.' && state.numpadValue.includes('.')) return;
+            if (state.numpadValue === '0' && ch !== '.') state.numpadValue = ch;
+            else state.numpadValue += ch;
+            document.getElementById('numpad-display-value').textContent = state.numpadValue.replace('.', ',');
+        }
+
+        function backspaceNumpad() {
+            state.numpadValue = state.numpadValue.length > 1 ? state.numpadValue.slice(0, -1) : '0';
+            document.getElementById('numpad-display-value').textContent = state.numpadValue.replace('.', ',');
+        }
+
+        function clearNumpad() {
+            state.numpadValue = '0';
+            document.getElementById('numpad-display-value').textContent = '0';
+        }
+
+        function addNumpadQuick(num) {
+            const cur = parseFloat(state.numpadValue) || 0;
+            state.numpadValue = String(cur + num);
+            document.getElementById('numpad-display-value').textContent = state.numpadValue.replace('.', ',');
+        }
+
+        function setNumpadAll() {
+            const it = state.items.find(function (x) { return x.id === state.activeItemId; });
+            if (!it) return;
+            state.numpadValue = String(it.qty || 0);
+            document.getElementById('numpad-display-value').textContent = state.numpadValue.replace('.', ',');
+        }
+
+        function selectNumpadReason(reason, btnEl) {
+            state.numpadReason = reason;
+            document.querySelectorAll('.reason-pill').forEach(function (b) {
+                b.className = 'reason-pill px-3.5 py-2 rounded-full bg-[#26221E] text-[#D6CFC7] text-[12.5px] font-medium shrink-0';
+            });
+            if (btnEl) btnEl.className = 'reason-pill px-3.5 py-2 rounded-full bg-[#46301C] text-[#E8A864] text-[12.5px] font-medium shrink-0';
+        }
+
+        function confirmNumpadAction() {
+            const val = parseFloat(state.numpadValue) || 0;
+            const note = (document.getElementById('numpad-note-input').value || '').trim();
+            const targetItems = state.numpadIsBulk
+                ? state.items.filter(function (x) { return state.selectedIds.has(x.id); })
+                : state.items.filter(function (x) { return x.id === state.activeItemId; });
+
+            if (targetItems.length === 0) return;
+
+            targetItems.forEach(function (it) {
+                const oldQty = Number(it.qty || 0);
+                if (state.numpadMode === 'in') {
+                    if (val <= 0) return;
+                    it.qty = oldQty + val;
+                    state.activities.unshift({ id: 'act-' + Date.now() + Math.random(), type: 'in', itemId: it.id, itemName: it.name, detail: '+' + val + ' ' + it.unit + (note ? ' (' + note + ')' : ''), delta: val, reason: '', location: it.location || getCurrentWorkspace().pbjLocation, timestamp: new Date().toISOString() });
+                } else if (state.numpadMode === 'out') {
+                    if (val <= 0) return;
+                    const actualOut = Math.min(oldQty, val);
+                    it.qty = Math.max(0, oldQty - actualOut);
+                    state.activities.unshift({ id: 'act-' + Date.now() + Math.random(), type: 'out', itemId: it.id, itemName: it.name, detail: '-' + actualOut + ' ' + it.unit + ' • ' + state.numpadReason + (note ? ' (' + note + ')' : ''), delta: -actualOut, reason: state.numpadReason, location: it.location || getCurrentWorkspace().pbjLocation, timestamp: new Date().toISOString() });
+                } else if (state.numpadMode === 'count') {
+                    const diff = val - oldQty;
+                    it.qty = val;
+                    state.activities.unshift({ id: 'act-' + Date.now() + Math.random(), type: 'count', itemId: it.id, itemName: it.name, detail: 'Opname fisik menjadi ' + val + ' ' + it.unit, delta: diff, reason: '', location: it.location || getCurrentWorkspace().pbjLocation, timestamp: new Date().toISOString() });
+                } else if (state.numpadMode === 'threshold') {
+                    it.lowStockThreshold = val;
+                }
+            });
+
+            saveState();
+            closeNumpadSheet();
+            if (!document.getElementById('item-detail-modal').classList.contains('hidden') && state.activeItemId) {
+                openItemDetailModal(state.activeItemId);
+            }
+            if (state.numpadIsBulk) exitSelectionMode();
+            renderAll();
+            showToast('Perubahan stok tersimpan');
+        }
+
+        // ==========================================
+        // FORM BARANG BARU / EDIT & KOMPRESI FOTO
+        // ==========================================
+        function openNewItemModal() {
+            closeAllPopovers();
+            document.getElementById('item-form-title').textContent = 'Barang Baru';
+            document.getElementById('form-item-id').value = '';
+            document.getElementById('form-item-name').value = '';
+            document.getElementById('form-item-qty').value = '';
+            document.getElementById('form-item-unit').value = 'pcs';
+            document.getElementById('form-item-barcode').value = '';
+            document.getElementById('form-item-note').value = '';
+            document.getElementById('form-item-cost').value = '';
+            document.getElementById('form-item-threshold').value = '';
+            clearItemPhotoForm();
+            document.getElementById('item-form-modal').classList.remove('hidden');
+            if (window.lucide) window.lucide.createIcons();
+        }
+
+        function openEditItemModal(itemId) {
+            const it = state.items.find(function (x) { return x.id === itemId; });
+            if (!it) return;
+            document.getElementById('item-form-title').textContent = 'Edit Barang';
+            document.getElementById('form-item-id').value = it.id;
+            document.getElementById('form-item-name').value = it.name;
+            document.getElementById('form-item-qty').value = it.qty;
+            document.getElementById('form-item-unit').value = it.unit || 'pcs';
+            document.getElementById('form-item-barcode').value = it.barcode || '';
+            document.getElementById('form-item-note').value = it.note || '';
+            document.getElementById('form-item-cost').value = it.cost || '';
+            document.getElementById('form-item-threshold').value = it.lowStockThreshold || '';
+
+            if (it.photoUrl) {
+                document.getElementById('form-item-photo-data').value = it.photoUrl;
+                document.getElementById('form-photo-preview-box').innerHTML = `<img src="${it.photoUrl}" class="w-full h-full object-cover">`;
+                document.getElementById('btn-remove-item-photo').classList.remove('hidden');
+            } else {
+                clearItemPhotoForm();
+            }
+
+            document.getElementById('item-form-modal').classList.remove('hidden');
+            if (window.lucide) window.lucide.createIcons();
+        }
+
+        function closeItemFormModal() {
+            document.getElementById('item-form-modal').classList.add('hidden');
+        }
+
+        function clearItemPhotoForm() {
+            document.getElementById('form-item-photo-data').value = '';
+            const inp = document.getElementById('form-item-photo-input');
+            if (inp) inp.value = '';
+            document.getElementById('form-photo-preview-box').innerHTML = '<i data-lucide="image" class="w-7 h-7"></i>';
+            document.getElementById('btn-remove-item-photo').classList.add('hidden');
+            document.getElementById('form-photo-status').textContent = 'JPG/PNG, otomatis dikompres';
+            if (window.lucide) window.lucide.createIcons();
+        }
+
+        function handleItemPhotoSelect(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+            const statusEl = document.getElementById('form-photo-status');
+            statusEl.textContent = 'Mengompres foto...';
+
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                const img = new Image();
+                img.onload = function () {
+                    const maxDim = 420;
+                    let w = img.width;
+                    let h = img.height;
+                    if (w > maxDim || h > maxDim) {
+                        if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+                        else { w = Math.round((w * maxDim) / h); h = maxDim; }
+                    }
+                    const canvas = document.createElement('canvas');
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, w, h);
+                    const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.72);
+                    document.getElementById('form-item-photo-data').value = compressedDataUrl;
+                    document.getElementById('form-photo-preview-box').innerHTML = `<img src="${compressedDataUrl}" class="w-full h-full object-cover">`;
+                    document.getElementById('btn-remove-item-photo').classList.remove('hidden');
+                    statusEl.textContent = 'Foto siap disinkronkan';
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function saveItemForm(event) {
+            event.preventDefault();
+            const id = document.getElementById('form-item-id').value;
+            const name = document.getElementById('form-item-name').value.trim();
+            const qty = parseFloat(document.getElementById('form-item-qty').value) || 0;
+            const unit = document.getElementById('form-item-unit').value.trim() || 'pcs';
+            const barcode = document.getElementById('form-item-barcode').value.trim();
+            const note = document.getElementById('form-item-note').value.trim();
+            const cost = parseFloat(document.getElementById('form-item-cost').value) || 0;
+            const threshold = parseFloat(document.getElementById('form-item-threshold').value) || 0;
+            const photoUrl = document.getElementById('form-item-photo-data').value || '';
+            const ws = getCurrentWorkspace();
+
+            if (id) {
+                const it = state.items.find(function (x) { return x.id === id; });
+                if (it) {
+                    it.name = name;
+                    it.qty = qty;
+                    it.unit = unit;
+                    it.barcode = barcode;
+                    it.note = note;
+                    it.cost = cost;
+                    it.lowStockThreshold = threshold;
+                    it.photoUrl = photoUrl;
+                }
+                showToast('Data barang diperbarui');
+            } else {
+                const newItem = {
+                    id: 'itm-' + state.currentWorkspaceId + '-' + Date.now(),
+                    name: name,
+                    qty: qty,
+                    unit: unit,
+                    location: ws.pbjLocation,
+                    barcode: barcode,
+                    cost: cost,
+                    lowStockThreshold: threshold,
+                    note: note,
+                    photoUrl: photoUrl,
+                    archived: false
+                };
+                state.items.unshift(newItem);
+                state.activities.unshift({
+                    id: 'act-' + Date.now(),
+                    type: 'create',
+                    itemId: newItem.id,
+                    itemName: name,
+                    detail: 'Barang baru ditambahkan (' + qty + ' ' + unit + ')',
+                    delta: qty,
+                    reason: '',
+                    location: ws.pbjLocation,
+                    timestamp: new Date().toISOString()
+                });
+                showToast('Barang baru ditambahkan');
+            }
+
+            saveState();
+            closeItemFormModal();
+            if (!document.getElementById('item-detail-modal').classList.contains('hidden') && id) {
+                openItemDetailModal(id);
+            }
+            renderAll();
+        }
+
+        function openImportChoiceModal() {
+            closeAllPopovers();
+            document.getElementById('bulk-lines-textarea').value = '';
+            document.getElementById('bulk-choice-modal').classList.remove('hidden');
+        }
+
+        function closeImportChoiceModal() {
+            document.getElementById('bulk-choice-modal').classList.add('hidden');
+        }
+
+        function submitBulkLines() {
+            const raw = document.getElementById('bulk-lines-textarea').value || '';
+            const lines = raw.split('\n').map(function (l) { return l.trim(); }).filter(Boolean);
+            if (lines.length === 0) { showToast('Isi minimal 1 baris barang'); return; }
+            const ws = getCurrentWorkspace();
+            let added = 0;
+
+            lines.forEach(function (line, i) {
+                const parts = line.split(',');
+                const name = (parts[0] || '').trim();
+                const qty = parseFloat(parts[1]) || 0;
+                if (!name) return;
+                state.items.unshift({
+                    id: 'itm-' + state.currentWorkspaceId + '-' + Date.now() + '-' + i,
+                    name: name,
+                    qty: qty,
+                    unit: 'pcs',
+                    location: ws.pbjLocation,
+                    barcode: '',
+                    cost: 0,
+                    lowStockThreshold: 0,
+                    note: '',
+                    photoUrl: '',
+                    archived: false
+                });
+                added++;
+            });
+
+            saveState();
+            closeImportChoiceModal();
+            renderAll();
+            showToast(added + ' barang berhasil ditambahkan');
+        }
+
+        // ==========================================
+        // PENGAJUAN & PERSETUJUAN PERMINTAAN BARANG
+        // ==========================================
+        function openRequestModal(preselectedItemId) {
+            const selectEl = document.getElementById('req-item-select');
+            const availableItems = state.items.filter(function (i) { return !i.archived && Number(i.qty) > 0; });
+            if (availableItems.length === 0) {
+                showToast('Belum ada stok barang tersedia untuk diminta');
+                return;
+            }
+            selectEl.innerHTML = availableItems.map(function (it) {
+                return `<option value="${it.id}" ${it.id === preselectedItemId ? 'selected' : ''}>${it.name} (Tersedia: ${it.qty} ${it.unit})</option>`;
+            }).join('');
+
+            const ws = getCurrentWorkspace();
+            document.getElementById('req-division-input').value = (state.session && state.session.division) ? state.session.division : ws.defaultDivision;
+            document.getElementById('req-qty-input').value = '';
+            document.getElementById('req-note-input').value = '';
+            onRequestItemSelectChange();
+            document.getElementById('request-modal').classList.remove('hidden');
+        }
+
+        function closeRequestModal() {
+            document.getElementById('request-modal').classList.add('hidden');
+        }
+
+        function onRequestItemSelectChange() {
+            const itemId = document.getElementById('req-item-select').value;
+            const it = state.items.find(function (x) { return x.id === itemId; });
+            if (!it) return;
+            document.getElementById('req-available-hint').textContent = 'Tersedia: ' + it.qty + ' ' + it.unit;
+            document.getElementById('req-qty-input').max = it.qty;
+        }
+
+        function submitItemRequest(event) {
+            event.preventDefault();
+            const itemId = document.getElementById('req-item-select').value;
+            const it = state.items.find(function (x) { return x.id === itemId; });
+            const qty = parseFloat(document.getElementById('req-qty-input').value) || 0;
+            const division = document.getElementById('req-division-input').value;
+            const note = (document.getElementById('req-note-input').value || '').trim();
+
+            if (!it || qty <= 0) return;
+            if (qty > Number(it.qty)) {
+                showToast('Jumlah melebihi stok tersedia (' + it.qty + ' ' + it.unit + ')');
+                return;
+            }
+
+            state.requests.unshift({
+                id: 'req-' + Date.now(),
+                itemId: it.id,
+                itemName: it.name,
+                qty: qty,
+                unit: it.unit,
+                requesterName: state.session ? state.session.operatorName : 'Pegawai',
+                division: division,
+                note: note,
+                status: 'pending',
+                processedBy: null,
+                createdAt: new Date().toISOString(),
+                processedAt: null
+            });
+
+            saveState();
+            closeRequestModal();
+            renderAll();
+            showToast('Permintaan barang berhasil dikirim ke Ruangan PBJ');
+        }
+
+        function setRequestFilter(filter) {
+            state.requestFilter = filter;
+            ['all', 'pending', 'approved', 'rejected'].forEach(function (k) {
+                const btn = document.getElementById('req-tab-' + k);
+                if (btn) {
+                    btn.className = k === filter
+                        ? 'px-3.5 py-1.5 rounded-full text-[12px] font-semibold bg-[#38332E] text-[#E8A864]'
+                        : 'px-3.5 py-1.5 rounded-full text-[12px] font-semibold bg-[#1C1917] text-textMuted';
+                }
+            });
+            renderRequests();
+        }
+
+        function approveRequest(reqId) {
+            const req = state.requests.find(function (r) { return r.id === reqId; });
+            if (!req || req.status !== 'pending') return;
+            const it = state.items.find(function (x) { return x.id === req.itemId; });
+            if (!it || Number(it.qty) < Number(req.qty)) {
+                showToast('Stok barang saat ini tidak mencukupi untuk disetujui');
+                return;
+            }
+
+            it.qty = Number(it.qty) - Number(req.qty);
+            req.status = 'approved';
+            req.processedBy = state.session ? state.session.operatorName : 'Admin PBJ';
+            req.processedAt = new Date().toISOString();
+
+            state.activities.unshift({
+                id: 'act-' + Date.now(),
+                type: 'out',
+                itemId: it.id,
+                itemName: it.name,
+                detail: '-' + req.qty + ' ' + req.unit + ' • Permintaan ' + req.requesterName + ' (' + req.division + ')',
+                delta: -Number(req.qty),
+                reason: 'Distribusi Pelayanan',
+                location: it.location || getCurrentWorkspace().pbjLocation,
+                timestamp: new Date().toISOString()
+            });
+
+            state.notifications.unshift({
+                id: 'ntf-' + Date.now(),
+                recipientName: req.requesterName,
+                title: 'Permintaan Disetujui',
+                message: 'Permintaan ' + req.qty + ' ' + req.unit + ' ' + req.itemName + ' telah disetujui oleh ' + req.processedBy + '.',
+                status: 'approved',
+                read: false,
+                createdAt: new Date().toISOString()
+            });
+
+            saveState();
+            renderAll();
+            showToast('Permintaan disetujui & stok otomatis terpotong');
+        }
+
+        function rejectRequest(reqId) {
+            const req = state.requests.find(function (r) { return r.id === reqId; });
+            if (!req || req.status !== 'pending') return;
+            req.status = 'rejected';
+            req.processedBy = state.session ? state.session.operatorName : 'Admin PBJ';
+            req.processedAt = new Date().toISOString();
+
+            state.notifications.unshift({
+                id: 'ntf-' + Date.now(),
+                recipientName: req.requesterName,
+                title: 'Permintaan Ditolak',
+                message: 'Permintaan ' + req.qty + ' ' + req.unit + ' ' + req.itemName + ' ditolak oleh ' + req.processedBy + '.',
+                status: 'rejected',
+                read: false,
+                createdAt: new Date().toISOString()
+            });
+
+            saveState();
+            renderAll();
+            showToast('Permintaan ditolak');
+        }
+
+        function renderRequests() {
+            const container = document.getElementById('requests-list-container');
+            if (!container) return;
+            const isPegawai = state.session && state.session.role === 'pegawai';
+
+            let list = state.requests.filter(function (r) {
+                if (isPegawai && r.requesterName !== state.session.operatorName) return false;
+                if (state.requestFilter !== 'all' && r.status !== state.requestFilter) return false;
+                return true;
+            });
+
+            if (list.length === 0) {
+                container.innerHTML = `<div class="col-span-full bg-[#1C1917] border border-[#282420] rounded-3xl p-8 text-center">
+                    <p class="text-[14px] font-semibold text-[#F4F1ED]">Belum ada pengajuan permintaan</p>
+                    <p class="text-[12px] text-textMuted mt-1">Klik tombol "+ Ajukan" untuk membuat permintaan kebutuhan barang.</p>
+                </div>`;
+                return;
+            }
+
+            const statusMap = {
+                pending: { text: 'Menunggu', cls: 'bg-amber-950/60 text-amber-300 border-amber-700/40' },
+                approved: { text: 'Disetujui', cls: 'bg-emerald-950/60 text-emerald-300 border-emerald-700/40' },
+                rejected: { text: 'Ditolak', cls: 'bg-red-950/60 text-red-300 border-red-700/40' }
+            };
+
+            container.innerHTML = list.map(function (req) {
+                const st = statusMap[req.status] || statusMap.pending;
+                const actionBtns = (!isPegawai && req.status === 'pending')
+                    ? `<div class="grid grid-cols-2 gap-2 mt-3 pt-3 border-t border-[#282420]">
+                        <button onclick="approveRequest('${req.id}')" class="py-2 rounded-2xl bg-emerald-900/50 hover:bg-emerald-800/60 border border-emerald-700/50 text-emerald-200 text-[12px] font-semibold">Setujui & Potong Stok</button>
+                        <button onclick="rejectRequest('${req.id}')" class="py-2 rounded-2xl bg-red-950/50 hover:bg-red-900/60 border border-red-800/50 text-red-200 text-[12px] font-semibold">Tolak</button>
+                    </div>`
+                    : '';
+
+                return `<div class="bg-[#1C1917] border border-[#282420] rounded-3xl p-4">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <h3 class="text-[14.5px] font-semibold text-[#F4F1ED]">${req.itemName}</h3>
+                            <p class="text-[12.5px] text-[#E8A864] font-semibold mt-0.5">${req.qty} ${req.unit}</p>
+                        </div>
+                        <span class="text-[10.5px] px-2.5 py-1 rounded-full border font-semibold ${st.cls}">${st.text}</span>
+                    </div>
+                    <p class="text-[12px] text-[#D6CFC7] mt-2">${req.requesterName} • <span class="text-textMuted">${req.division}</span></p>
+                    ${req.note ? `<p class="text-[11.5px] text-[#B8B0A7] mt-1.5 bg-[#141210] px-3 py-1.5 rounded-xl">"${req.note}"</p>` : ''}
+                    <p class="text-[11px] text-textMuted mt-2">${formatFullDateTimeID(req.createdAt)}</p>
+                    ${actionBtns}
+                </div>`;
+            }).join('');
+        }
+
+        // ==========================================
+        // RIWAYAT AKTIVITAS & NOTIFIKASI
+        // ==========================================
+        function renderActivities() {
+            const container = document.getElementById('activities-list-container');
+            if (!container) return;
+            if (!state.activities || state.activities.length === 0) {
+                container.innerHTML = `<div class="bg-[#1C1917] border border-[#282420] rounded-3xl p-8 text-center">
+                    <p class="text-[14px] text-[#F4F1ED] font-semibold">Belum ada riwayat aktivitas</p>
+                </div>`;
+                return;
+            }
+            container.innerHTML = state.activities.map(function (act) {
+                const dotColor = act.type === 'in' ? 'bg-emerald-400' : (act.type === 'out' ? 'bg-[#E8A864]' : 'bg-sky-400');
+                return `<div class="timeline-item relative pl-6 timeline-line">
+                    <span class="w-3 h-3 rounded-full ${dotColor} absolute left-0 top-1.5 ring-4 ring-[#12100E]"></span>
+                    <div class="bg-[#1C1917] border border-[#282420] rounded-2xl p-3.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <p class="text-[13.5px] font-semibold text-[#F4F1ED]">${act.itemName}</p>
+                            <span class="text-[11px] text-textMuted">${formatTimeHHMM(act.timestamp)}</span>
+                        </div>
+                        <p class="text-[12.5px] text-[#D6CFC7] mt-0.5">${act.detail}</p>
+                        <p class="text-[11px] text-textMuted mt-1">${act.location || getCurrentWorkspace().pbjLocation}</p>
+                    </div>
+                </div>`;
+            }).join('');
+        }
+
+        function toggleNotificationsPanel(event) {
+            toggleDropdownMenu('notifications-panel', event);
+            updateBadgesAndNotificationsUI();
+        }
+
+        function markAllNotificationsRead() {
+            state.notifications.forEach(function (n) { n.read = true; });
+            saveState();
+            updateBadgesAndNotificationsUI();
+        }
+
+        function updateBadgesAndNotificationsUI() {
+            const pendingCount = state.requests.filter(function (r) { return r.status === 'pending'; }).length;
+            ['nav-request-badge', 'side-request-badge'].forEach(function (id) {
+                const el = document.getElementById(id);
+                if (!el) return;
+                el.textContent = pendingCount;
+                el.classList.toggle('hidden', pendingCount === 0);
+            });
+
+            const relevantNotifs = state.notifications.filter(function (n) {
+                if (state.session && state.session.role === 'pegawai') {
+                    return n.recipientName === state.session.operatorName;
+                }
+                return true;
+            });
+
+            const unreadCount = relevantNotifs.filter(function (n) { return !n.read; }).length;
+            const bellBtn = document.getElementById('btn-notif-bell');
+            const badgeEl = document.getElementById('notif-badge-count');
+            if (badgeEl) {
+                badgeEl.textContent = unreadCount;
+                badgeEl.classList.toggle('hidden', unreadCount === 0);
+            }
+            if (bellBtn) {
+                bellBtn.classList.toggle('bell-has-unread', unreadCount > 0);
+            }
+
+            const listEl = document.getElementById('notifications-list');
+            if (listEl) {
+                if (relevantNotifs.length === 0) {
+                    listEl.innerHTML = '<p class="text-[12px] text-textMuted text-center py-4">Belum ada notifikasi persetujuan</p>';
+                } else {
+                    listEl.innerHTML = relevantNotifs.slice(0, 15).map(function (n) {
+                        return `<div class="py-2.5 px-2 ${n.read ? 'opacity-70' : ''}">
+                            <p class="text-[12px] font-semibold ${n.status === 'approved' ? 'text-emerald-300' : 'text-[#E8A864]'}">${n.title}</p>
+                            <p class="text-[11.5px] text-[#D6CFC7] mt-0.5">${n.message}</p>
+                            <p class="text-[10px] text-textMuted mt-1">${formatFullDateTimeID(n.createdAt)}</p>
+                        </div>`;
+                    }).join('');
+                }
+            }
+        }
+
+        // ==========================================
+        // KAMERA PEMINDAI BARCODE (HP & PC)
+        // ==========================================
         let cameraStream = null;
         let barcodeScanTimer = null;
 
@@ -2207,1079 +2813,6 @@
                 : 'py-2.5 rounded-full text-[13px] font-semibold text-textMuted transition';
         }
 
-        function toggleDropdownMenu(id, event) {
-            if (event) event.stopPropagation();
-            const target = document.getElementById(id);
-            if (!target) return;
-            const isCurrentlyHidden = target.classList.contains('hidden');
-            closeAllPopovers();
-            if (isCurrentlyHidden) {
-                target.classList.remove('hidden');
-            }
-        }
-
-        document.addEventListener('click', function () {
-            closeAllPopovers();
-        });
-
-        // ==========================================
-        // RENDERING KATALOG BARANG & FILTER
-        // ==========================================
-        function renderLocationDropdown() {
-            const ws = getCurrentWorkspace();
-            const labelEl = document.getElementById('active-location-label');
-            const listEl = document.getElementById('location-options-list');
-            if (labelEl) labelEl.textContent = ws.pbjLocation;
-            if (!listEl) return;
-
-            listEl.innerHTML = `<button onclick="setLocationFilter('ALL')" class="w-full text-left px-3 py-2.5 rounded-xl text-[13px] bg-[#2A2520] text-[#E8A864] font-semibold flex items-center justify-between">
-                <span>${ws.pbjLocation}</span>
-                <span>✓</span>
-            </button>`;
-        }
-
-        function setLocationFilter(loc) {
-            state.locationFilter = loc;
-            closeAllPopovers();
-            renderItems();
-        }
-
-        function setSortOption(opt) {
-            state.sortOption = opt;
-            ['newest', 'name_asc', 'qty_desc', 'qty_asc'].forEach(function (k) {
-                const check = document.getElementById('sort-check-' + k);
-                if (check) check.classList.toggle('hidden', k !== opt);
-            });
-            closeAllPopovers();
-            renderItems();
-        }
-
-        function setStatusFilter(status) {
-            state.statusFilter = status;
-            ['active', 'low', 'out', 'archived'].forEach(function (k) {
-                const check = document.getElementById('filter-check-' + k);
-                if (check) check.classList.toggle('hidden', k !== status);
-            });
-            const labels = { active: 'Filter', low: 'Stok menipis', out: 'Stok habis', archived: 'Arsip' };
-            document.getElementById('active-filter-label').textContent = labels[status] || 'Filter';
-            closeAllPopovers();
-            renderItems();
-        }
-
-        function saveCurrentFilterPreset() {
-            const name = 'Filter ' + (state.savedFilters.length + 1) + ' (' + document.getElementById('active-filter-label').textContent + ')';
-            state.savedFilters.push({ name: name, statusFilter: state.statusFilter, sortOption: state.sortOption });
-            saveState();
-            renderSavedFilters();
-            showToast('Filter disimpan');
-        }
-
-        function renderSavedFilters() {
-            const container = document.getElementById('saved-filters-list');
-            if (!container) return;
-            if (state.savedFilters.length === 0) {
-                container.innerHTML = '<p class="text-[12.5px] text-[#8A827A] py-1">Belum ada filter tersimpan</p>';
-                return;
-            }
-            container.innerHTML = state.savedFilters.map(function (f, idx) {
-                return `<button onclick="applySavedFilter(${idx})" class="w-full text-left px-2.5 py-2 rounded-xl hover:bg-[#2A2520] text-[12.5px] text-[#F4F1ED]">${f.name}</button>`;
-            }).join('');
-        }
-
-        function applySavedFilter(idx) {
-            const f = state.savedFilters[idx];
-            if (!f) return;
-            setStatusFilter(f.statusFilter);
-            setSortOption(f.sortOption);
-        }
-
-        function getFilteredItems() {
-            const query = (document.getElementById('search-input').value || '').toLowerCase().trim();
-            const isPegawai = state.session && state.session.role === 'pegawai';
-
-            let list = state.items.filter(function (item) {
-                if (isPegawai) {
-                    if (item.archived || Number(item.qty) <= 0) return false;
-                } else {
-                    if (state.statusFilter === 'archived') {
-                        if (!item.archived) return false;
-                    } else {
-                        if (item.archived) return false;
-                        if (state.statusFilter === 'low' && !(item.lowStockThreshold > 0 && item.qty <= item.lowStockThreshold)) return false;
-                        if (state.statusFilter === 'out' && Number(item.qty) > 0) return false;
-                    }
-                }
-
-                if (query) {
-                    const matchName = (item.name || '').toLowerCase().includes(query);
-                    const matchCode = (item.barcode || '').toLowerCase().includes(query);
-                    if (!matchName && !matchCode) return false;
-                }
-                return true;
-            });
-
-            if (state.sortOption === 'name_asc') {
-                list.sort(function (a, b) { return a.name.localeCompare(b.name); });
-            } else if (state.sortOption === 'qty_desc') {
-                list.sort(function (a, b) { return Number(b.qty) - Number(a.qty); });
-            } else if (state.sortOption === 'qty_asc') {
-                list.sort(function (a, b) { return Number(a.qty) - Number(b.qty); });
-            }
-            return list;
-        }
-
-        function renderItems() {
-            const container = document.getElementById('items-list-container');
-            if (!container) return;
-            const list = getFilteredItems();
-            const isPegawai = state.session && state.session.role === 'pegawai';
-
-            renderSavedFilters();
-
-            if (list.length === 0) {
-                container.innerHTML = `<div class="bg-[#1C1917] border border-[#282420] rounded-3xl p-8 text-center">
-                    <p class="text-[14px] text-[#D6CFC7] font-medium">Tidak ada barang ditemukan</p>
-                    <p class="text-[12px] text-textMuted mt-1">${isPegawai ? 'Belum ada stok tersedia di ruangan PBJ unit ini.' : 'Ketuk tombol + di kanan atas untuk menambah barang baru.'}</p>
-                </div>`;
-                return;
-            }
-            container.innerHTML = list.map(function (item, idx) {
-                const isLow = item.lowStockThreshold > 0 && Number(item.qty) <= Number(item.lowStockThreshold);
-                const selected = state.selectedIds.has(item.id);
-                const delayMs = Math.min(idx * 35, 350);
-
-                if (state.selectionMode && !isPegawai) {
-                    return `<div onclick="toggleItemSelection('${item.id}')" style="animation-delay:${delayMs}ms" class="card-stagger flex items-center gap-3 cursor-pointer">
-                        <div class="w-6 h-6 rounded-full border-2 flex items-center justify-center shrink-0 transition-transform duration-150 ${selected ? 'bg-[#E8A864] border-[#E8A864] text-[#1C130B] scale-105' : 'border-[#787069]'}">
-                            ${selected ? '✓' : ''}
-                        </div>
-                        <div class="item-card-hover flex-1 bg-[#1C1917] border ${selected ? 'border-[#E8A864]/50' : 'border-[#26221E]'} rounded-3xl p-4 flex items-center justify-between">
-                            <div class="flex items-center gap-3.5 min-w-0">
-                                <div class="item-icon-box w-11 h-11 rounded-2xl bg-[#382515] flex items-center justify-center text-[#E8A864] shrink-0">
-                                    <i data-lucide="box" class="w-5 h-5"></i>
-                                </div>
-                                <span class="text-[15px] font-medium text-[#F4F1ED] truncate">${item.name}</span>
-                            </div>
-                            <span class="text-[15px] font-semibold text-[#F4F1ED] ml-3">${item.qty}</span>
-                        </div>
-                    </div>`;
-                }
-
-                const rightButton = isPegawai
-                    ? `<button onclick="event.stopPropagation(); openRequestModal('${item.id}')" class="interactive-icon-btn shrink-0 px-3.5 py-2.5 rounded-2xl bg-[#46301C] hover:bg-[#593D24] text-[#E8A864] text-[12px] font-semibold transition">
-                        Minta
-                       </button>`
-                    : `<button onclick="event.stopPropagation(); openQuickMenu('${item.id}')" class="interactive-icon-btn w-12 h-12 rounded-full bg-[#46301C] hover:bg-[#593D24] text-[#E8A864] font-semibold text-[15px] flex items-center justify-center shrink-0 transition" title="Sesuaikan Stok">
-                        +/−
-                       </button>`;
-
-                return `<div style="animation-delay:${delayMs}ms" class="card-stagger flex items-center gap-2.5">
-                    <div onclick="${isPegawai ? `openRequestModal('${item.id}')` : `openItemDetailModal('${item.id}')`}" class="item-card-hover flex-1 bg-[#1C1917] hover:bg-[#231F1C] border border-[#26221E] rounded-3xl p-4 flex items-center justify-between cursor-pointer transition min-w-0">
-                        <div class="flex items-center gap-3.5 min-w-0">
-                            ${item.photoUrl
-                                ? `<img src="${item.photoUrl}" alt="${item.name}" class="w-11 h-11 rounded-2xl object-cover border border-[#322D28] shrink-0 transition-transform duration-200 hover:scale-105">`
-                                : `<div class="item-icon-box w-11 h-11 rounded-2xl bg-[#382515] flex items-center justify-center text-[#E8A864] shrink-0">
-                                    <i data-lucide="box" class="w-5 h-5"></i>
-                                   </div>`
-                            }
-                            <div class="min-w-0">
-                                <p class="text-[15px] font-medium text-[#F4F1ED] truncate">${item.name}</p>
-                                ${isLow ? `<span class="text-[11px] text-amber-400 animate-pulse">Stok menipis</span>` : ''}
-                            </div>
-                        </div>
-                        <span class="text-[15px] font-semibold ${isLow ? 'text-amber-300' : 'text-[#F4F1ED]'} ml-3 shrink-0">${item.qty} ${item.unit}</span>
-                    </div>
-                    ${rightButton}
-                </div>`;
-            }).join('');
-
-            if (window.lucide) window.lucide.createIcons();
-        }
-
-        // ==========================================
-        // SELEKSI MASSAL (ADMIN/PETUGAS)
-        // ==========================================
-        function enterSelectionMode() {
-            state.selectionMode = true;
-            state.selectedIds.clear();
-            document.getElementById('admin-top-pill').classList.add('hidden');
-            document.getElementById('btn-done-selection').classList.remove('hidden');
-            document.getElementById('bulk-action-bar').classList.remove('hidden');
-            updateSelectionToolbarUI();
-            renderItems();
-        }
-
-        function exitSelectionMode() {
-            state.selectionMode = false;
-            state.selectedIds.clear();
-            if (state.session && state.session.role === 'operator') {
-                document.getElementById('admin-top-pill').classList.remove('hidden');
-            }
-            document.getElementById('btn-done-selection').classList.add('hidden');
-            document.getElementById('bulk-action-bar').classList.add('hidden');
-            renderItems();
-        }
-
-        function toggleItemSelection(id) {
-            if (state.selectedIds.has(id)) state.selectedIds.delete(id);
-            else state.selectedIds.add(id);
-            updateSelectionToolbarUI();
-            renderItems();
-        }
-
-        function toggleSelectAllItems() {
-            const visible = getFilteredItems();
-            if (state.selectedIds.size === visible.length) {
-                state.selectedIds.clear();
-            } else {
-                visible.forEach(function (it) { state.selectedIds.add(it.id); });
-            }
-            updateSelectionToolbarUI();
-            renderItems();
-        }
-
-        function updateSelectionToolbarUI() {
-            const visibleCount = getFilteredItems().length;
-            const selCount = state.selectedIds.size;
-            document.getElementById('btn-select-all-label').textContent = 'Pilih semua (' + visibleCount + ')';
-            document.getElementById('selected-count-label').textContent = selCount + ' dipilih';
-
-            const activeCls = 'py-3 rounded-2xl bg-[#46301C] text-[#E8A864] font-semibold text-[13.5px] transition';
-            const disabledCls = 'py-3 rounded-2xl bg-[#26221E] text-[#787069] font-semibold text-[13.5px] transition';
-
-            ['bulk-btn-add', 'bulk-btn-out', 'bulk-btn-archive', 'bulk-btn-restore'].forEach(function (id) {
-                const btn = document.getElementById(id);
-                btn.disabled = selCount === 0;
-                btn.className = selCount > 0 ? activeCls : disabledCls;
-            });
-        }
-
-        function bulkArchiveSelected(archiveFlag) {
-            if (state.selectedIds.size === 0) return;
-            state.items.forEach(function (it) {
-                if (state.selectedIds.has(it.id)) it.archived = archiveFlag;
-            });
-            saveState();
-            showToast(archiveFlag ? 'Barang terpilih diarsipkan' : 'Barang terpilih dipulihkan');
-            exitSelectionMode();
-        }
-
-        function openBulkNumpad(mode) {
-            if (state.selectedIds.size === 0) return;
-            state.numpadIsBulk = true;
-            state.numpadMode = mode;
-            state.numpadValue = '0';
-            document.getElementById('numpad-sheet-title').textContent = mode === 'in' ? 'Stok masuk massal' : 'Stok keluar massal';
-            document.getElementById('numpad-item-subtitle').textContent = state.selectedIds.size + ' barang dipilih';
-            document.getElementById('numpad-current-stock-info').textContent = getCurrentWorkspace().pbjLocation;
-            document.getElementById('numpad-display-value').textContent = '0';
-            document.getElementById('numpad-btn-all').classList.add('hidden');
-            document.getElementById('numpad-reason-section').classList.toggle('hidden', mode !== 'out');
-            document.getElementById('numpad-note-input').value = '';
-            document.getElementById('numpad-modal').classList.remove('hidden');
-        }
-
-        // ==========================================
-        // MENU CEPAT (+/-), DETAIL BARANG & NUMPAD
-        // ==========================================
-        function openQuickMenu(itemId) {
-            const item = state.items.find(function (i) { return i.id === itemId; });
-            if (!item) return;
-            state.activeItemId = itemId;
-            document.getElementById('quick-modal-title').textContent = item.name;
-            document.getElementById('quick-modal-stock').textContent = 'Stok saat ini: ' + item.qty + ' ' + item.unit;
-            document.getElementById('quick-archive-label').textContent = item.archived ? 'Pulihkan dari arsip' : 'Arsipkan...';
-            document.getElementById('quick-action-modal').classList.remove('hidden');
-            if (window.lucide) window.lucide.createIcons();
-        }
-
-        function closeQuickMenu() {
-            document.getElementById('quick-action-modal').classList.add('hidden');
-        }
-
-        function executeQuickDelta(delta) {
-            const item = state.items.find(function (i) { return i.id === state.activeItemId; });
-            if (!item) return;
-            if (delta < 0 && Number(item.qty) + delta < 0) {
-                showToast('Stok tidak mencukupi');
-                return;
-            }
-            item.qty = Number(item.qty) + delta;
-            logActivity({
-                type: delta > 0 ? 'in' : 'out',
-                itemId: item.id,
-                itemName: item.name,
-                detail: (delta > 0 ? '+' : '') + delta + ' ' + item.unit + ' • Sisa: ' + item.qty,
-                delta: delta,
-                location: item.location
-            });
-            saveState();
-            closeQuickMenu();
-            renderAll();
-            showToast((delta > 0 ? '+1 ' : '-1 ') + item.name);
-        }
-
-        function toggleArchiveFromQuick() {
-            const item = state.items.find(function (i) { return i.id === state.activeItemId; });
-            if (!item) return;
-            item.archived = !item.archived;
-            saveState();
-            closeQuickMenu();
-            renderItems();
-            showToast(item.archived ? 'Barang diarsipkan' : 'Barang dipulihkan');
-        }
-
-        function openNumpadFromQuick(mode) {
-            closeQuickMenu();
-            openNumpadSheet(mode, state.activeItemId);
-        }
-
-        function openItemDetailModal(itemId) {
-            const item = state.items.find(function (i) { return i.id === itemId; });
-            if (!item) return;
-            state.activeItemId = itemId;
-            document.getElementById('detail-item-title').textContent = item.name;
-            document.getElementById('detail-item-qty').textContent = item.qty + ' ' + item.unit;
-            document.getElementById('detail-item-location').textContent = (item.location || getCurrentWorkspace().pbjLocation).toUpperCase();
-            const photoBox = document.getElementById('detail-item-photo-box');
-            if (photoBox) {
-                photoBox.innerHTML = item.photoUrl
-                    ? `<img src="${item.photoUrl}" alt="${item.name}" class="w-full h-full object-cover">`
-                    : `<i data-lucide="box" class="w-12 h-12 text-[#574D43]"></i>`;
-            }
-            document.getElementById('detail-spec-unit').textContent = item.unit;
-            document.getElementById('detail-spec-barcode').textContent = item.barcode || '-';
-            document.getElementById('detail-spec-cost').textContent = formatRupiah(item.cost);
-            document.getElementById('detail-spec-threshold').textContent = item.lowStockThreshold || 0;
-            document.getElementById('detail-spec-note').textContent = item.note || '-';
-            document.getElementById('item-detail-modal').classList.remove('hidden');
-            if (window.lucide) window.lucide.createIcons();
-        }
-
-        function closeItemDetailModal() {
-            document.getElementById('item-detail-modal').classList.add('hidden');
-        }
-
-        function openNumpadSheet(mode, itemId) {
-            const item = state.items.find(function (i) { return i.id === itemId; });
-            if (!item) return;
-            state.activeItemId = itemId;
-            state.numpadIsBulk = false;
-            state.numpadMode = mode;
-            state.numpadValue = '0';
-
-            const titles = { in: 'Tambah stok', out: 'Keluarkan stok', count: 'Hitung stok fisik', threshold: 'Batas stok menipis' };
-            document.getElementById('numpad-sheet-title').textContent = titles[mode] || 'Sesuaikan stok';
-            document.getElementById('numpad-item-subtitle').textContent = item.name + ' • ' + getCurrentWorkspace().pbjLocation;
-            document.getElementById('numpad-current-stock-info').textContent = 'Jumlah saat ini: ' + item.qty + ' ' + item.unit;
-            document.getElementById('numpad-display-value').textContent = '0';
-            document.getElementById('numpad-btn-all').classList.toggle('hidden', mode !== 'out');
-            document.getElementById('numpad-reason-section').classList.toggle('hidden', mode !== 'out');
-            document.getElementById('numpad-note-input').value = '';
-            document.getElementById('numpad-modal').classList.remove('hidden');
-            if (window.lucide) window.lucide.createIcons();
-        }
-
-        function closeNumpadSheet() {
-            document.getElementById('numpad-modal').classList.add('hidden');
-        }
-
-        function pressNumpadKey(key) {
-            if (key === '.' && state.numpadValue.includes('.')) return;
-            if (state.numpadValue === '0' && key !== '.') {
-                state.numpadValue = key;
-            } else {
-                state.numpadValue += key;
-            }
-            document.getElementById('numpad-display-value').textContent = state.numpadValue;
-        }
-
-        function backspaceNumpad() {
-            state.numpadValue = state.numpadValue.length > 1 ? state.numpadValue.slice(0, -1) : '0';
-            document.getElementById('numpad-display-value').textContent = state.numpadValue;
-        }
-
-        function clearNumpad() {
-            state.numpadValue = '0';
-            document.getElementById('numpad-display-value').textContent = '0';
-        }
-
-        function addNumpadQuick(val) {
-            const current = parseFloat(state.numpadValue) || 0;
-            state.numpadValue = String(current + val);
-            document.getElementById('numpad-display-value').textContent = state.numpadValue;
-        }
-
-        function setNumpadAll() {
-            const item = state.items.find(function (i) { return i.id === state.activeItemId; });
-            if (!item) return;
-            state.numpadValue = String(item.qty);
-            document.getElementById('numpad-display-value').textContent = state.numpadValue;
-        }
-
-        function selectNumpadReason(reasonText, btnEl) {
-            state.numpadReason = reasonText;
-            document.querySelectorAll('.reason-pill').forEach(function (el) {
-                el.className = 'reason-pill px-3.5 py-2 rounded-full bg-[#26221E] text-[#D6CFC7] text-[12.5px] font-medium shrink-0';
-            });
-            if (btnEl) {
-                btnEl.className = 'reason-pill px-3.5 py-2 rounded-full bg-[#46301C] text-[#E8A864] text-[12.5px] font-medium shrink-0';
-            }
-        }
-
-        function confirmNumpadAction() {
-            const val = parseFloat(state.numpadValue) || 0;
-            const note = (document.getElementById('numpad-note-input').value || '').trim();
-
-            if (state.numpadIsBulk) {
-                if (val <= 0) { showToast('Masukkan jumlah lebih dari 0'); return; }
-                state.items.forEach(function (item) {
-                    if (state.selectedIds.has(item.id)) {
-                        const delta = state.numpadMode === 'in' ? val : -Math.min(item.qty, val);
-                        item.qty = Math.max(0, Number(item.qty) + delta);
-                        logActivity({
-                            type: state.numpadMode,
-                            itemId: item.id,
-                            itemName: item.name,
-                            detail: (delta >= 0 ? '+' : '') + delta + ' ' + item.unit + (note ? ' • ' + note : ''),
-                            delta: delta,
-                            reason: state.numpadMode === 'out' ? state.numpadReason : '',
-                            location: item.location
-                        });
-                    }
-                });
-                saveState();
-                closeNumpadSheet();
-                exitSelectionMode();
-                renderAll();
-                showToast('Stok massal diperbarui');
-                return;
-            }
-
-            const item = state.items.find(function (i) { return i.id === state.activeItemId; });
-            if (!item) return;
-
-            if (state.numpadMode === 'in') {
-                if (val <= 0) { showToast('Masukkan jumlah valid'); return; }
-                item.qty = Number(item.qty) + val;
-                logActivity({ type: 'in', itemId: item.id, itemName: item.name, detail: '+' + val + ' ' + item.unit + (note ? ' • ' + note : ''), delta: val, location: item.location });
-            } else if (state.numpadMode === 'out') {
-                if (val <= 0 || val > Number(item.qty)) { showToast('Jumlah keluar melebihi stok tersedia'); return; }
-                item.qty = Number(item.qty) - val;
-                logActivity({ type: 'out', itemId: item.id, itemName: item.name, detail: '-' + val + ' ' + item.unit + ' (' + state.numpadReason + ')' + (note ? ' • ' + note : ''), delta: -val, reason: state.numpadReason, location: item.location });
-            } else if (state.numpadMode === 'count') {
-                const diff = val - Number(item.qty);
-                item.qty = val;
-                logActivity({ type: 'count', itemId: item.id, itemName: item.name, detail: 'Hitung fisik: ' + val + ' ' + item.unit + ' (' + (diff >= 0 ? '+' : '') + diff + ')', delta: diff, location: item.location });
-            } else if (state.numpadMode === 'threshold') {
-                item.lowStockThreshold = val;
-                showToast('Batas stok menipis ditetapkan: ' + val);
-            }
-
-            saveState();
-            closeNumpadSheet();
-            if (!document.getElementById('item-detail-modal').classList.contains('hidden')) {
-                openItemDetailModal(item.id);
-            }
-            renderAll();
-        }
-
-        // ==========================================
-        // FORM BARANG BARU / EDIT & TAMBAH MASSAL
-        // ==========================================
-        function setFormPhotoPreview(photoUrl) {
-            const hiddenInput = document.getElementById('form-item-photo-data');
-            const previewBox = document.getElementById('form-photo-preview-box');
-            const removeBtn = document.getElementById('btn-remove-item-photo');
-            const statusEl = document.getElementById('form-photo-status');
-
-            if (hiddenInput) hiddenInput.value = photoUrl || '';
-            if (previewBox) {
-                previewBox.innerHTML = photoUrl
-                    ? `<img src="${photoUrl}" alt="Preview Foto" class="w-full h-full object-cover">`
-                    : `<i data-lucide="image" class="w-7 h-7"></i>`;
-            }
-            if (removeBtn) removeBtn.classList.toggle('hidden', !photoUrl);
-            if (statusEl) statusEl.textContent = photoUrl ? 'Siap disinkronkan ke database' : 'JPG/PNG, otomatis dikompres';
-            if (window.lucide) window.lucide.createIcons();
-        }
-
-        function clearItemPhotoForm() {
-            const fileInput = document.getElementById('form-item-photo-input');
-            if (fileInput) fileInput.value = '';
-            setFormPhotoPreview('');
-        }
-
-        function compressImageFileToDataURL(file, maxDim, quality) {
-            return new Promise(function (resolve, reject) {
-                const reader = new FileReader();
-                reader.onload = function (e) {
-                    const img = new Image();
-                    img.onload = function () {
-                        let w = img.width;
-                        let h = img.height;
-                        if (w > maxDim || h > maxDim) {
-                            if (w > h) {
-                                h = Math.round((h * maxDim) / w);
-                                w = maxDim;
-                            } else {
-                                w = Math.round((w * maxDim) / h);
-                                h = maxDim;
-                            }
-                        }
-                        const canvas = document.createElement('canvas');
-                        canvas.width = w;
-                        canvas.height = h;
-                        const ctx = canvas.getContext('2d');
-                        ctx.drawImage(img, 0, 0, w, h);
-                        resolve(canvas.toDataURL('image/jpeg', quality));
-                    };
-                    img.onerror = reject;
-                    img.src = e.target.result;
-                };
-                reader.onerror = reject;
-                reader.readAsDataURL(file);
-            });
-        }
-
-        async function uploadPhotoToSupabaseStorageIfAvailable(dataUrl, itemId) {
-            if (!supabaseClient || !dataUrl || !dataUrl.startsWith('data:image/')) {
-                return dataUrl;
-            }
-            try {
-                const res = await fetch(dataUrl);
-                const blob = await res.blob();
-                const filePath = state.currentWorkspaceId + '/' + itemId + '_' + Date.now() + '.jpg';
-                const uploadRes = await supabaseClient.storage
-                    .from('item-photos')
-                    .upload(filePath, blob, { contentType: 'image/jpeg', upsert: true });
-                if (!uploadRes.error) {
-                    const pub = supabaseClient.storage.from('item-photos').getPublicUrl(filePath);
-                    if (pub && pub.data && pub.data.publicUrl) {
-                        return pub.data.publicUrl;
-                    }
-                }
-            } catch (e) {
-                // Fallback ke DataURL terkompresi di kolom photo_url
-            }
-            return dataUrl;
-        }
-
-        async function handleItemPhotoSelect(event) {
-            const file = event.target.files && event.target.files[0];
-            if (!file) return;
-            const statusEl = document.getElementById('form-photo-status');
-            if (statusEl) statusEl.textContent = 'Mengompres foto...';
-            try {
-                const compressedDataUrl = await compressImageFileToDataURL(file, 640, 0.72);
-                setFormPhotoPreview(compressedDataUrl);
-            } catch (err) {
-                if (statusEl) statusEl.textContent = 'Gagal memproses gambar';
-                showToast('Gagal membaca file gambar');
-            }
-        }
-
-        function openNewItemModal() {
-            document.getElementById('item-form-title').textContent = 'Barang Baru';
-            document.getElementById('form-item-id').value = '';
-            clearItemPhotoForm();
-            document.getElementById('form-item-name').value = '';
-            document.getElementById('form-item-qty').value = '';
-            document.getElementById('form-item-unit').value = 'pcs';
-            document.getElementById('form-item-barcode').value = '';
-            document.getElementById('form-item-note').value = '';
-            document.getElementById('form-item-cost').value = '';
-            document.getElementById('form-item-threshold').value = '';
-            document.getElementById('item-form-modal').classList.remove('hidden');
-            if (window.lucide) window.lucide.createIcons();
-        }
-
-        function openEditItemModal(itemId) {
-            const item = state.items.find(function (i) { return i.id === itemId; });
-            if (!item) return;
-            document.getElementById('item-form-title').textContent = 'Edit Barang';
-            document.getElementById('form-item-id').value = item.id;
-            const fileInput = document.getElementById('form-item-photo-input');
-            if (fileInput) fileInput.value = '';
-            setFormPhotoPreview(item.photoUrl || '');
-            document.getElementById('form-item-name').value = item.name;
-            document.getElementById('form-item-qty').value = item.qty;
-            document.getElementById('form-item-unit').value = item.unit;
-            document.getElementById('form-item-barcode').value = item.barcode || '';
-            document.getElementById('form-item-note').value = item.note || '';
-            document.getElementById('form-item-cost').value = item.cost || '';
-            document.getElementById('form-item-threshold').value = item.lowStockThreshold || '';
-            document.getElementById('item-form-modal').classList.remove('hidden');
-            if (window.lucide) window.lucide.createIcons();
-        }
-
-        function closeItemFormModal() {
-            document.getElementById('item-form-modal').classList.add('hidden');
-        }
-
-        async function saveItemForm(event) {
-            event.preventDefault();
-            const id = document.getElementById('form-item-id').value;
-            const targetItemId = id || ('itm-' + Date.now());
-            const rawPhotoData = document.getElementById('form-item-photo-data').value || '';
-            const name = document.getElementById('form-item-name').value.trim();
-            const qty = parseFloat(document.getElementById('form-item-qty').value) || 0;
-            const unit = document.getElementById('form-item-unit').value.trim() || 'pcs';
-            const barcode = document.getElementById('form-item-barcode').value.trim();
-            const note = document.getElementById('form-item-note').value.trim();
-            const cost = parseFloat(document.getElementById('form-item-cost').value) || 0;
-            const threshold = parseFloat(document.getElementById('form-item-threshold').value) || 0;
-            const ws = getCurrentWorkspace();
-
-            const finalPhotoUrl = await uploadPhotoToSupabaseStorageIfAvailable(rawPhotoData, targetItemId);
-
-            if (id) {
-                const existing = state.items.find(function (i) { return i.id === id; });
-                if (existing) {
-                    existing.name = name;
-                    existing.qty = qty;
-                    existing.unit = unit;
-                    existing.barcode = barcode;
-                    existing.note = note;
-                    existing.cost = cost;
-                    existing.lowStockThreshold = threshold;
-                    existing.photoUrl = finalPhotoUrl;
-                }
-                showToast('Perubahan barang & foto disimpan');
-            } else {
-                const newItem = {
-                    id: targetItemId,
-                    name: name,
-                    qty: qty,
-                    unit: unit,
-                    location: ws.pbjLocation,
-                    barcode: barcode,
-                    cost: cost,
-                    lowStockThreshold: threshold,
-                    note: note,
-                    photoUrl: finalPhotoUrl,
-                    archived: false
-                };
-                state.items.unshift(newItem);
-                logActivity({
-                    type: 'create',
-                    itemId: newItem.id,
-                    itemName: newItem.name,
-                    detail: 'Dengan stok awal (' + qty + ' ' + unit + ')',
-                    delta: qty,
-                    location: ws.pbjLocation
-                });
-                showToast(name + ' & foto berhasil ditambahkan');
-            }
-
-            saveState();
-            closeItemFormModal();
-            if (!document.getElementById('item-detail-modal').classList.contains('hidden') && id) {
-                openItemDetailModal(id);
-            }
-            renderAll();
-        }
-
-        function openImportChoiceModal() {
-            document.getElementById('bulk-lines-textarea').value = '';
-            document.getElementById('bulk-choice-modal').classList.remove('hidden');
-        }
-
-        function closeImportChoiceModal() {
-            document.getElementById('bulk-choice-modal').classList.add('hidden');
-        }
-
-        function submitBulkLines() {
-            const raw = document.getElementById('bulk-lines-textarea').value || '';
-            const lines = raw.split('\n').map(function (l) { return l.trim(); }).filter(Boolean);
-            if (lines.length === 0) {
-                showToast('Ketik minimal satu barang');
-                return;
-            }
-            const ws = getCurrentWorkspace();
-            lines.forEach(function (line, idx) {
-                const parts = line.split(',');
-                const name = (parts[0] || '').trim();
-                const qty = parts[1] ? (parseFloat(parts[1].trim()) || 0) : 0;
-                if (name) {
-                    const newItem = {
-                        id: 'itm-' + Date.now() + '-' + idx,
-                        name: name,
-                        qty: qty,
-                        unit: 'pcs',
-                        location: ws.pbjLocation,
-                        barcode: '',
-                        cost: 0,
-                        lowStockThreshold: 0,
-                        note: '',
-                        archived: false
-                    };
-                    state.items.unshift(newItem);
-                    logActivity({
-                        type: 'create',
-                        itemId: newItem.id,
-                        itemName: newItem.name,
-                        detail: 'Dengan stok awal (' + qty + ' pcs)',
-                        delta: qty,
-                        location: ws.pbjLocation
-                    });
-                }
-            });
-            saveState();
-            closeImportChoiceModal();
-            renderAll();
-            showToast(lines.length + ' barang berhasil ditambahkan');
-        }
-
-        // ==========================================
-        // PERMINTAAN BARANG PEGAWAI & PERSETUJUAN
-        // ==========================================
-        function openRequestModal(preselectedItemId) {
-            const availableItems = state.items.filter(function (i) { return !i.archived && Number(i.qty) > 0; });
-            if (availableItems.length === 0) {
-                showToast('Belum ada stok barang tersedia di ruangan PBJ');
-                return;
-            }
-
-            const selectEl = document.getElementById('req-item-select');
-            selectEl.innerHTML = availableItems.map(function (it) {
-                return `<option value="${it.id}">${it.name} (Sisa: ${it.qty} ${it.unit})</option>`;
-            }).join('');
-
-            if (preselectedItemId) {
-                selectEl.value = preselectedItemId;
-            }
-            onRequestItemSelectChange();
-
-            document.getElementById('req-qty-input').value = '1';
-            const reqDivInput = document.getElementById('req-division-input');
-            if (reqDivInput) {
-                reqDivInput.value = state.session ? (state.session.division || getCurrentWorkspace().defaultDivision) : getCurrentWorkspace().defaultDivision;
-                reqDivInput.readOnly = true;
-            }
-            document.getElementById('req-note-input').value = '';
-            document.getElementById('request-modal').classList.remove('hidden');
-        }
-
-        function closeRequestModal() {
-            document.getElementById('request-modal').classList.add('hidden');
-        }
-
-        function onRequestItemSelectChange() {
-            const itemId = document.getElementById('req-item-select').value;
-            const item = state.items.find(function (i) { return i.id === itemId; });
-            const hint = document.getElementById('req-available-hint');
-            const qtyInput = document.getElementById('req-qty-input');
-            if (item && hint && qtyInput) {
-                hint.textContent = 'Stok tersedia di ' + item.location + ': ' + item.qty + ' ' + item.unit;
-                qtyInput.max = item.qty;
-            }
-        }
-
-        function submitItemRequest(event) {
-            event.preventDefault();
-            const itemId = document.getElementById('req-item-select').value;
-            const item = state.items.find(function (i) { return i.id === itemId; });
-            const qty = parseFloat(document.getElementById('req-qty-input').value) || 0;
-            const division = (document.getElementById('req-division-input').value || '').trim();
-            const note = (document.getElementById('req-note-input').value || '').trim();
-
-            if (!item || qty <= 0 || qty > Number(item.qty)) {
-                showToast('Jumlah permintaan tidak valid atau melebihi stok');
-                return;
-            }
-
-            const newReq = {
-                id: 'req-' + Date.now(),
-                itemId: item.id,
-                itemName: item.name,
-                qty: qty,
-                unit: item.unit,
-                requesterName: state.session ? state.session.operatorName : 'Pegawai',
-                division: division,
-                note: note,
-                status: 'pending',
-                processedBy: null,
-                createdAt: new Date().toISOString(),
-                processedAt: null
-            };
-
-            state.requests.unshift(newReq);
-            saveState();
-            closeRequestModal();
-            renderAll();
-            showToast('Permintaan barang berhasil dikirim');
-        }
-
-        function setRequestFilter(filterName) {
-            state.requestFilter = filterName;
-            ['all', 'pending', 'approved', 'rejected'].forEach(function (k) {
-                const btn = document.getElementById('req-tab-' + k);
-                if (btn) {
-                    btn.className = k === filterName
-                        ? 'px-3.5 py-1.5 rounded-full text-[12px] font-semibold bg-[#38332E] text-[#E8A864]'
-                        : 'px-3.5 py-1.5 rounded-full text-[12px] font-semibold bg-[#1C1917] text-textMuted';
-                }
-            });
-            renderRequests();
-        }
-
-        function renderRequests() {
-            const container = document.getElementById('requests-list-container');
-            if (!container) return;
-            const isPegawai = state.session && state.session.role === 'pegawai';
-
-            let list = state.requests.filter(function (r) {
-                if (isPegawai && r.requesterName !== state.session.operatorName) return false;
-                if (state.requestFilter !== 'all' && r.status !== state.requestFilter) return false;
-                return true;
-            });
-
-            if (list.length === 0) {
-                container.innerHTML = `<div class="bg-[#1C1917] border border-[#282420] rounded-3xl p-8 text-center">
-                    <p class="text-[14px] text-[#D6CFC7] font-medium">Belum ada data permintaan barang</p>
-                    <p class="text-[12px] text-textMuted mt-1">Ketuk tombol "+ Ajukan" di pojok kanan atas untuk membuat pengajuan baru.</p>
-                </div>`;
-                return;
-            }
-            container.innerHTML = list.map(function (req, idx) {
-                const statusMap = {
-                    pending: { text: 'Menunggu Persetujuan', cls: 'bg-amber-950/60 text-amber-300 border-amber-700/40' },
-                    approved: { text: 'Disetujui', cls: 'bg-emerald-950/60 text-emerald-300 border-emerald-700/40' },
-                    rejected: { text: 'Ditolak', cls: 'bg-red-950/60 text-red-300 border-red-700/40' }
-                };
-                const st = statusMap[req.status] || statusMap.pending;
-                const delayMs = Math.min(idx * 35, 350);
-
-                let actionButtons = '';
-                if (!isPegawai && req.status === 'pending') {
-                    actionButtons = `<div class="grid grid-cols-2 gap-2 mt-3 pt-3 border-t border-[#282420]">
-                        <button onclick="approveRequest('${req.id}')" class="interactive-icon-btn btn-shimmer py-2.5 rounded-2xl bg-[#E8A864] text-[#1C130B] font-semibold text-[12.5px]">
-                            Setujui & Kurangi Stok
-                        </button>
-                        <button onclick="rejectRequest('${req.id}')" class="interactive-icon-btn py-2.5 rounded-2xl bg-[#26221E] hover:bg-red-950/60 text-red-300 font-semibold text-[12.5px]">
-                            Tolak
-                        </button>
-                    </div>`;
-                } else if (isPegawai && req.status === 'pending') {
-                    actionButtons = `<div class="mt-3 pt-2.5 border-t border-[#282420] flex justify-end">
-                        <button onclick="cancelOwnRequest('${req.id}')" class="text-[12px] text-red-300 hover:underline">Batalkan pengajuan</button>
-                    </div>`;
-                }
-
-                return `<div style="animation-delay:${delayMs}ms" class="card-stagger item-card-hover bg-[#1C1917] border border-[#282420] rounded-3xl p-4">
-                    <div class="flex items-start justify-between gap-2">
-                        <div>
-                            <p class="text-[15px] font-semibold text-[#F4F1ED]">${req.itemName} • <span class="text-[#E8A864]">${req.qty} ${req.unit}</span></p>
-                            <p class="text-[12px] text-textMuted mt-0.5">Pemohon: <strong class="text-[#D6CFC7]">${req.requesterName}</strong> (${req.division})</p>
-                        </div>
-                        <span class="text-[10.5px] px-2.5 py-1 rounded-full border font-semibold shrink-0 ${st.cls}">${st.text}</span>
-                    </div>
-                    ${req.note ? `<p class="text-[12px] text-[#B8B0A7] mt-2 bg-[#141210] px-3 py-2 rounded-xl">"${req.note}"</p>` : ''}
-                    <div class="flex items-center justify-between text-[11px] text-textMuted mt-2.5">
-                        <span>Diajukan: ${formatTimeHHMM(req.createdAt)}</span>
-                        ${req.processedBy ? `<span>Diproses: ${req.processedBy}</span>` : ''}
-                    </div>
-                    ${actionButtons}
-                </div>`;
-            }).join('');
-        }
-
-        window.approveRequest = function (reqId) {
-            const req = state.requests.find(function (r) { return r.id === reqId; });
-            if (!req || req.status !== 'pending') return;
-
-            const item = state.items.find(function (i) { return i.id === req.itemId; });
-            if (!item || Number(item.qty) < Number(req.qty)) {
-                showToast('Gagal: Stok barang di ruangan PBJ tidak mencukupi');
-                return;
-            }
-
-            // Potong stok secara otomatis
-            item.qty = Number(item.qty) - Number(req.qty);
-            req.status = 'approved';
-            req.processedBy = state.session ? state.session.operatorName : 'Admin PBJ';
-            req.processedAt = new Date().toISOString();
-
-            logActivity({
-                type: 'out',
-                itemId: item.id,
-                itemName: item.name,
-                detail: '-' + req.qty + ' ' + req.unit + ' (Permintaan disetujui: ' + req.requesterName + ') • Sisa: ' + item.qty,
-                delta: -Number(req.qty),
-                reason: 'Permintaan Pegawai',
-                location: item.location
-            });
-
-            // Kirim notifikasi persetujuan untuk pegawai
-            state.notifications.unshift({
-                id: 'notif-' + Date.now(),
-                recipientName: req.requesterName,
-                title: 'Permintaan Barang Disetujui',
-                message: 'Pengajuan ' + req.qty + ' ' + req.unit + ' ' + req.itemName + ' telah disetujui oleh ' + req.processedBy + '.',
-                status: 'approved',
-                read: false,
-                createdAt: new Date().toISOString()
-            });
-
-            saveState();
-            renderAll();
-            showToast('Disetujui & stok otomatis berkurang');
-        };
-
-        window.rejectRequest = function (reqId) {
-            const req = state.requests.find(function (r) { return r.id === reqId; });
-            if (!req || req.status !== 'pending') return;
-
-            req.status = 'rejected';
-            req.processedBy = state.session ? state.session.operatorName : 'Admin PBJ';
-            req.processedAt = new Date().toISOString();
-
-            state.notifications.unshift({
-                id: 'notif-' + Date.now(),
-                recipientName: req.requesterName,
-                title: 'Permintaan Barang Ditolak',
-                message: 'Pengajuan ' + req.qty + ' ' + req.unit + ' ' + req.itemName + ' ditolak oleh ' + req.processedBy + '.',
-                status: 'rejected',
-                read: false,
-                createdAt: new Date().toISOString()
-            });
-
-            saveState();
-            renderAll();
-            showToast('Permintaan ditolak');
-        };
-
-        window.cancelOwnRequest = function (reqId) {
-            state.requests = state.requests.filter(function (r) { return r.id !== reqId; });
-            saveState();
-            renderAll();
-            showToast('Pengajuan dibatalkan');
-        };
-
-        // ==========================================
-        // NOTIFIKASI LONCENG PERSETUJUAN
-        // ==========================================
-        function updateBadgesAndNotificationsUI() {
-            const pendingCount = state.requests.filter(function (r) { return r.status === 'pending'; }).length;
-            const navBadge = document.getElementById('nav-request-badge');
-            if (navBadge) {
-                navBadge.textContent = pendingCount;
-                navBadge.classList.toggle('hidden', pendingCount === 0);
-            }
-            const sideBadge = document.getElementById('side-request-badge');
-            if (sideBadge) {
-                sideBadge.textContent = pendingCount;
-                sideBadge.classList.toggle('hidden', pendingCount === 0);
-            }
-
-            const isPegawai = state.session && state.session.role === 'pegawai';
-            const relevantNotifs = state.notifications.filter(function (n) {
-                if (isPegawai) {
-                    return n.recipientName === state.session.operatorName;
-                }
-                return true;
-            });
-            const unreadCount = relevantNotifs.filter(function (n) { return !n.read; }).length;
-
-            const bellBtn = document.getElementById('btn-notif-bell');
-            const bellBadge = document.getElementById('notif-badge-count');
-            if (bellBtn) {
-                bellBtn.classList.toggle('bell-has-unread', unreadCount > 0);
-            }
-            if (bellBadge) {
-                bellBadge.textContent = unreadCount;
-                bellBadge.classList.toggle('hidden', unreadCount === 0);
-            }
-
-            const listEl = document.getElementById('notifications-list');
-            if (listEl) {
-                if (relevantNotifs.length === 0) {
-                    listEl.innerHTML = '<p class="text-[12px] text-textMuted py-4 text-center">Belum ada notifikasi baru</p>';
-                } else {
-                    listEl.innerHTML = relevantNotifs.slice(0, 15).map(function (n) {
-                        return `<div class="py-2.5 px-2 ${n.read ? 'opacity-70' : 'bg-[#26211C]/70 rounded-xl'}">
-                            <div class="flex items-center justify-between">
-                                <span class="text-[12px] font-semibold ${n.status === 'approved' ? 'text-emerald-400' : 'text-[#E8A864]'}">${n.title}</span>
-                                <span class="text-[10px] text-textMuted">${formatTimeHHMM(n.createdAt)}</span>
-                            </div>
-                            <p class="text-[11.5px] text-[#D6CFC7] mt-0.5 leading-snug">${n.message}</p>
-                        </div>`;
-                    }).join('');
-                }
-            }
-        }
-
-        function toggleNotificationsPanel(event) {
-            toggleDropdownMenu('notifications-panel', event);
-            markAllNotificationsRead();
-        }
-
-        function markAllNotificationsRead() {
-            let changed = false;
-            state.notifications.forEach(function (n) {
-                if (!n.read) {
-                    n.read = true;
-                    changed = true;
-                }
-            });
-            if (changed) {
-                saveState();
-                updateBadgesAndNotificationsUI();
-            }
-        }
-
-        // ==========================================
-        // AKTIVITAS, PEMINDAI BARCODE & LAPORAN
-        // ==========================================
-        function logActivity(entry) {
-            state.activities.unshift({
-                id: 'act-' + Date.now() + '-' + Math.floor(Math.random() * 999),
-                type: entry.type || 'in',
-                itemId: entry.itemId || '',
-                itemName: entry.itemName || 'Barang',
-                detail: entry.detail || '',
-                delta: Number(entry.delta || 0),
-                reason: entry.reason || '',
-                location: entry.location || getCurrentWorkspace().pbjLocation,
-                timestamp: new Date().toISOString()
-            });
-        }
-
-        function renderActivities() {
-            const container = document.getElementById('activities-list-container');
-            if (!container) return;
-            if (state.activities.length === 0) {
-                container.innerHTML = '<p class="text-[13px] text-textMuted text-center py-8">Belum ada riwayat aktivitas.</p>';
-                return;
-            }
-            container.innerHTML = state.activities.slice(0, 40).map(function (act, idx) {
-                const dotColor = act.type === 'in' ? 'bg-emerald-400' : (act.type === 'out' ? 'bg-rose-400' : 'bg-[#E8A864]');
-                const titlePrefix = act.type === 'in' ? 'Stok ditambahkan ke ' : (act.type === 'out' ? 'Stok dikeluarkan dari ' : '');
-                const delayMs = Math.min(idx * 30, 300);
-                return `<div style="animation-delay:${delayMs}ms" class="card-stagger timeline-item relative pl-6 timeline-line">
-                    <span class="w-2.5 h-2.5 rounded-full ${dotColor} absolute left-0.5 top-4"></span>
-                    <div class="item-card-hover bg-[#1C1917] border border-[#282420] rounded-3xl p-4">
-                        <div class="flex items-start justify-between gap-2">
-                            <p class="text-[14px] font-medium text-[#F4F1ED]">${titlePrefix}${act.itemName}</p>
-                            <span class="text-[11.5px] text-textMuted shrink-0">${formatTimeHHMM(act.timestamp)}</span>
-                        </div>
-                        <p class="text-[12.5px] text-textMuted mt-1">${act.detail}</p>
-                    </div>
-                </div>`;
-            }).join('');
-        }
-
-        function setScanMode(mode) {
-            state.scanMode = mode;
-            document.getElementById('scan-mode-in').className = mode === 'in'
-                ? 'py-2 rounded-full text-[13px] font-semibold bg-[#524E4A] text-[#F4F1ED] transition'
-                : 'py-2 rounded-full text-[13px] font-semibold text-textMuted transition';
-            document.getElementById('scan-mode-out').className = mode === 'out'
-                ? 'py-2 rounded-full text-[13px] font-semibold bg-[#524E4A] text-[#F4F1ED] transition'
-                : 'py-2 rounded-full text-[13px] font-semibold text-textMuted transition';
-        }
-
         function simulateRandomBarcodeScan() {
             const activeItems = state.items.filter(function (i) { return !i.archived; });
             if (activeItems.length === 0) { showToast('Belum ada barang untuk dipindai'); return; }
@@ -3300,6 +2833,9 @@
             }
         }
 
+        // ==========================================
+        // LAPORAN & REKAP (ADMIN & PEGAWAI)
+        // ==========================================
         function filterLowStockFromReport() {
             switchTab('items');
             setStatusFilter('low');
@@ -3361,7 +2897,6 @@
                 document.getElementById('pegawai-stat-approved').textContent = myReqs.filter(function (r) { return r.status === 'approved'; }).length + ' pengajuan';
                 document.getElementById('pegawai-stat-rejected').textContent = myReqs.filter(function (r) { return r.status === 'rejected'; }).length + ' pengajuan';
 
-                // Filter riwayat barang yang diminta berdasarkan periode (Hari, Bulan, Tahun, Semua)
                 const period = state.pegawaiReportPeriod || 'day';
                 const filteredHistory = myReqs.filter(function (r) {
                     const d = new Date(r.createdAt);
@@ -3563,6 +3098,397 @@
             saveState();
             renderAll();
             showToast('Data awal ' + getCurrentWorkspace().shortName + ' dipulihkan');
+        };
+
+        // ==========================================
+        // DATABASE SEED, LOCALSTORAGE & SUPABASE SYNC
+        // ==========================================
+        function createDefaultSeedForWorkspace(wsId) {
+            const ws = getWorkspaceById(wsId);
+            const prefix = wsId === 'kecamatan_cinere' ? 'KEC' : wsId.replace('kel_', '').toUpperCase().slice(0, 4);
+            return {
+                items: [
+                    { id: 'itm-' + wsId + '-1', name: 'Kertas HVS A4 70gr', qty: 24, unit: 'rim', location: ws.pbjLocation, barcode: 'CNR-' + prefix + '-001', cost: 52000, lowStockThreshold: 5, note: 'Kebutuhan cetak pelayanan', photoUrl: '', archived: false },
+                    { id: 'itm-' + wsId + '-2', name: 'Pulpen Tinta Hitam Standar', qty: 48, unit: 'pcs', location: ws.pbjLocation, barcode: 'CNR-' + prefix + '-002', cost: 3500, lowStockThreshold: 12, note: 'ATK loket & seksi', photoUrl: '', archived: false },
+                    { id: 'itm-' + wsId + '-3', name: 'Map Plastik Snellhecter', qty: 35, unit: 'pcs', location: ws.pbjLocation, barcode: 'CNR-' + prefix + '-003', cost: 4500, lowStockThreshold: 10, note: 'Arsip berkas warga', photoUrl: '', archived: false },
+                    { id: 'itm-' + wsId + '-4', name: 'Tinta Printer Hitam Botol', qty: 4, unit: 'botol', location: ws.pbjLocation, barcode: 'CNR-' + prefix + '-004', cost: 95000, lowStockThreshold: 5, note: 'Printer operasional pelayanan', photoUrl: '', archived: false }
+                ],
+                activities: [
+                    { id: 'act-' + wsId + '-init', type: 'create', itemId: 'itm-' + wsId + '-1', itemName: 'Stok Awal ' + ws.pbjLocation, detail: 'Inisialisasi database inventaris unit', delta: 0, reason: '', location: ws.pbjLocation, timestamp: new Date().toISOString() }
+                ],
+                requests: [],
+                notifications: [],
+                savedFilters: []
+            };
+        }
+
+        function loadWorkspaceDatabase(wsId) {
+            state.currentWorkspaceId = wsId;
+            const raw = localStorage.getItem(getWorkspaceDbKey(wsId));
+            let db = null;
+            if (raw) {
+                try {
+                    db = JSON.parse(raw);
+                } catch (e) {
+                    db = null;
+                }
+            }
+            if (!db || !Array.isArray(db.items)) {
+                db = createDefaultSeedForWorkspace(wsId);
+                localStorage.setItem(getWorkspaceDbKey(wsId), JSON.stringify(db));
+            }
+            state.items = db.items || [];
+            state.activities = db.activities || [];
+            state.requests = db.requests || [];
+            state.notifications = db.notifications || [];
+            state.savedFilters = db.savedFilters || [];
+        }
+
+        function updateGlobalMasterRegistry(wsId, dbPayload) {
+            try {
+                const raw = localStorage.getItem(GLOBAL_REGISTRY_KEY);
+                const reg = raw ? JSON.parse(raw) : {};
+                reg[wsId] = {
+                    updatedAt: new Date().toISOString(),
+                    itemCount: (dbPayload.items || []).length,
+                    requestCount: (dbPayload.requests || []).length
+                };
+                localStorage.setItem(GLOBAL_REGISTRY_KEY, JSON.stringify(reg));
+            } catch (e) {}
+        }
+
+        function saveState() {
+            const wsId = state.currentWorkspaceId;
+            const payload = {
+                items: state.items,
+                activities: state.activities,
+                requests: state.requests,
+                notifications: state.notifications,
+                savedFilters: state.savedFilters
+            };
+            localStorage.setItem(getWorkspaceDbKey(wsId), JSON.stringify(payload));
+            updateGlobalMasterRegistry(wsId, payload);
+
+            if (supabaseClient && supabaseConfig.autoSync) {
+                pushWorkspaceToSupabase(wsId).catch(function () {});
+            }
+        }
+
+        function setSyncIndicator(status, labelText) {
+            const dot = document.getElementById('sync-status-dot');
+            const lbl = document.getElementById('sync-status-label');
+            const badge = document.getElementById('supabase-conn-badge');
+            if (lbl) lbl.textContent = labelText;
+            if (dot) {
+                dot.className = status === 'ok'
+                    ? 'w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse'
+                    : (status === 'syncing' ? 'w-1.5 h-1.5 rounded-full bg-amber-400 animate-ping' : 'w-1.5 h-1.5 rounded-full bg-[#9A938C]');
+            }
+            if (badge) {
+                badge.textContent = status === 'ok' ? 'Terhubung (Supabase)' : (status === 'syncing' ? 'Menyinkronkan...' : 'Lokal (Offline)');
+                badge.className = status === 'ok'
+                    ? 'text-[10.5px] px-2.5 py-0.5 rounded-full bg-emerald-950/70 text-emerald-300 border border-emerald-700/40 font-semibold'
+                    : 'text-[10.5px] px-2.5 py-0.5 rounded-full bg-[#26221E] text-textMuted font-semibold';
+            }
+        }
+
+        function initSupabaseClient() {
+            const url = (supabaseConfig.url || '').trim();
+            const key = (supabaseConfig.anonKey || '').trim();
+            const isPlaceholder = !url || !key || url.includes('PROJECT_ID_ANDA') || key.includes('ANON_PUBLIC_KEY_ANDA');
+            if (isPlaceholder || !window.supabase || typeof window.supabase.createClient !== 'function') {
+                supabaseClient = null;
+                setSyncIndicator('local', 'Lokal');
+                return false;
+            }
+            try {
+                supabaseClient = window.supabase.createClient(url, key);
+                setSyncIndicator('ok', 'Tersinkron');
+                subscribeSupabaseRealtime();
+                return true;
+            } catch (e) {
+                supabaseClient = null;
+                setSyncIndicator('local', 'Lokal');
+                return false;
+            }
+        }
+
+        function loadSupabaseConfig() {
+            try {
+                const raw = localStorage.getItem(SUPABASE_CONFIG_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    supabaseConfig = {
+                        url: parsed.url || DEFAULT_SUPABASE_CONFIG.url,
+                        anonKey: parsed.anonKey || DEFAULT_SUPABASE_CONFIG.anonKey,
+                        autoSync: parsed.autoSync !== false
+                    };
+                }
+            } catch (e) {}
+
+            const urlInput = document.getElementById('sb-url-input');
+            const keyInput = document.getElementById('sb-key-input');
+            const autoToggle = document.getElementById('sb-autosync-toggle');
+            if (urlInput) urlInput.value = supabaseConfig.url.includes('PROJECT_ID_ANDA') ? '' : supabaseConfig.url;
+            if (keyInput) keyInput.value = supabaseConfig.anonKey.includes('ANON_PUBLIC_KEY_ANDA') ? '' : supabaseConfig.anonKey;
+            if (autoToggle) autoToggle.checked = Boolean(supabaseConfig.autoSync);
+
+            initSupabaseClient();
+        }
+
+        window.saveSupabaseConfigFromUI = function () {
+            const urlVal = (document.getElementById('sb-url-input').value || '').trim();
+            const keyVal = (document.getElementById('sb-key-input').value || '').trim();
+            const autoVal = Boolean(document.getElementById('sb-autosync-toggle').checked);
+
+            supabaseConfig = {
+                url: urlVal || DEFAULT_SUPABASE_CONFIG.url,
+                anonKey: keyVal || DEFAULT_SUPABASE_CONFIG.anonKey,
+                autoSync: autoVal
+            };
+            localStorage.setItem(SUPABASE_CONFIG_KEY, JSON.stringify(supabaseConfig));
+
+            if (initSupabaseClient()) {
+                showToast('Konfigurasi Supabase tersimpan');
+                manualSyncNow();
+            } else {
+                showToast('URL / Key Supabase belum valid, mode lokal aktif');
+            }
+        };
+
+        async function pushWorkspaceToSupabase(wsId) {
+            if (!supabaseClient) return;
+            setSyncIndicator('syncing', 'Menyinkronkan...');
+            const ws = getWorkspaceById(wsId);
+
+            await supabaseClient.from('workspaces').upsert({
+                id: ws.id,
+                short_name: ws.shortName,
+                full_name: ws.fullName,
+                pbj_location: ws.pbjLocation,
+                is_master_admin: Boolean(ws.isMasterAdmin)
+            });
+
+            if (state.session && state.session.workspaceId === wsId) {
+                const accId = 'acc-' + state.session.role + '-' + wsId + '-' + state.session.operatorName.toLowerCase().replace(/[^a-z0-9]/g, '_');
+                await supabaseClient.from('user_accounts').upsert({
+                    id: accId,
+                    workspace_id: wsId,
+                    role: state.session.role,
+                    full_name: state.session.operatorName,
+                    division: state.session.division || ws.defaultDivision,
+                    pin: state.session.role === 'operator' ? ws.pin : PEGAWAI_DEFAULT_PIN,
+                    is_master_admin: Boolean(state.session.isMasterAdmin),
+                    last_login_at: new Date().toISOString()
+                });
+            }
+
+            if (state.items.length > 0) {
+                const itemRows = state.items.map(function (it) {
+                    return {
+                        id: it.id,
+                        workspace_id: wsId,
+                        name: it.name,
+                        qty: Number(it.qty || 0),
+                        unit: it.unit || 'pcs',
+                        location: it.location || ws.pbjLocation,
+                        barcode: it.barcode || '',
+                        cost: Number(it.cost || 0),
+                        low_stock_threshold: Number(it.lowStockThreshold || 0),
+                        note: it.note || '',
+                        photo_url: it.photoUrl || '',
+                        archived: Boolean(it.archived),
+                        updated_at: new Date().toISOString()
+                    };
+                });
+                await supabaseClient.from('items').upsert(itemRows);
+            }
+
+            if (state.requests.length > 0) {
+                const reqRows = state.requests.map(function (r) {
+                    return {
+                        id: r.id,
+                        workspace_id: wsId,
+                        item_id: r.itemId,
+                        item_name: r.itemName,
+                        qty: Number(r.qty || 0),
+                        unit: r.unit || 'pcs',
+                        requester_name: r.requesterName,
+                        division: r.division,
+                        note: r.note || '',
+                        status: r.status || 'pending',
+                        processed_by: r.processedBy || null,
+                        created_at: r.createdAt || new Date().toISOString(),
+                        processed_at: r.processedAt || null
+                    };
+                });
+                await supabaseClient.from('item_requests').upsert(reqRows);
+            }
+
+            if (state.activities.length > 0) {
+                const actRows = state.activities.slice(0, 60).map(function (a) {
+                    return {
+                        id: a.id,
+                        workspace_id: wsId,
+                        type: a.type || 'in',
+                        item_id: a.itemId || '',
+                        item_name: a.itemName,
+                        detail: a.detail || '',
+                        delta: Number(a.delta || 0),
+                        reason: a.reason || '',
+                        location: a.location || ws.pbjLocation,
+                        created_at: a.timestamp || new Date().toISOString()
+                    };
+                });
+                await supabaseClient.from('activities').upsert(actRows);
+            }
+
+            if (state.notifications.length > 0) {
+                const notifRows = state.notifications.slice(0, 40).map(function (n) {
+                    return {
+                        id: n.id,
+                        workspace_id: wsId,
+                        recipient_name: n.recipientName,
+                        title: n.title,
+                        message: n.message,
+                        status: n.status || 'info',
+                        is_read: Boolean(n.read),
+                        created_at: n.createdAt || new Date().toISOString()
+                    };
+                });
+                await supabaseClient.from('notifications').upsert(notifRows);
+            }
+
+            setSyncIndicator('ok', 'Tersinkron');
+        }
+
+        async function pullWorkspaceFromSupabase(wsId) {
+            if (!supabaseClient) return;
+            setSyncIndicator('syncing', 'Menarik data...');
+
+            const accRes = await supabaseClient.from('user_accounts').select('*');
+            if (!accRes.error && Array.isArray(accRes.data)) {
+                dynamicAccounts = accRes.data;
+            }
+
+            const [itemsRes, reqRes, actRes, notifRes] = await Promise.all([
+                supabaseClient.from('items').select('*').eq('workspace_id', wsId),
+                supabaseClient.from('item_requests').select('*').eq('workspace_id', wsId).order('created_at', { ascending: false }),
+                supabaseClient.from('activities').select('*').eq('workspace_id', wsId).order('created_at', { ascending: false }).limit(60),
+                supabaseClient.from('notifications').select('*').eq('workspace_id', wsId).order('created_at', { ascending: false }).limit(40)
+            ]);
+
+            if (!itemsRes.error && Array.isArray(itemsRes.data) && itemsRes.data.length > 0) {
+                state.items = itemsRes.data.map(function (row) {
+                    return {
+                        id: row.id,
+                        name: row.name,
+                        qty: Number(row.qty || 0),
+                        unit: row.unit || 'pcs',
+                        location: row.location,
+                        barcode: row.barcode || '',
+                        cost: Number(row.cost || 0),
+                        lowStockThreshold: Number(row.low_stock_threshold || 0),
+                        note: row.note || '',
+                        photoUrl: row.photo_url || '',
+                        archived: Boolean(row.archived)
+                    };
+                });
+            }
+
+            if (!reqRes.error && Array.isArray(reqRes.data)) {
+                state.requests = reqRes.data.map(function (row) {
+                    return {
+                        id: row.id,
+                        itemId: row.item_id,
+                        itemName: row.item_name,
+                        qty: Number(row.qty || 0),
+                        unit: row.unit || 'pcs',
+                        requesterName: row.requester_name,
+                        division: row.division,
+                        note: row.note || '',
+                        status: row.status,
+                        processedBy: row.processed_by,
+                        createdAt: row.created_at,
+                        processedAt: row.processed_at
+                    };
+                });
+            }
+
+            if (!actRes.error && Array.isArray(actRes.data) && actRes.data.length > 0) {
+                state.activities = actRes.data.map(function (row) {
+                    return {
+                        id: row.id,
+                        type: row.type,
+                        itemId: row.item_id,
+                        itemName: row.item_name,
+                        detail: row.detail,
+                        delta: Number(row.delta || 0),
+                        reason: row.reason || '',
+                        location: row.location,
+                        timestamp: row.created_at
+                    };
+                });
+            }
+
+            if (!notifRes.error && Array.isArray(notifRes.data)) {
+                state.notifications = notifRes.data.map(function (row) {
+                    return {
+                        id: row.id,
+                        recipientName: row.recipient_name,
+                        title: row.title,
+                        message: row.message,
+                        status: row.status,
+                        read: Boolean(row.is_read),
+                        createdAt: row.created_at
+                    };
+                });
+            }
+
+            const payload = {
+                items: state.items,
+                activities: state.activities,
+                requests: state.requests,
+                notifications: state.notifications,
+                savedFilters: state.savedFilters
+            };
+            localStorage.setItem(getWorkspaceDbKey(wsId), JSON.stringify(payload));
+            renderAll();
+            setSyncIndicator('ok', 'Tersinkron');
+        }
+
+        function subscribeSupabaseRealtime() {
+            if (!supabaseClient) return;
+            if (supabaseRealtimeChannel) {
+                supabaseClient.removeChannel(supabaseRealtimeChannel);
+            }
+            supabaseRealtimeChannel = supabaseClient
+                .channel('cinere-realtime-sync')
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'items' }, function () {
+                    pullWorkspaceFromSupabase(state.currentWorkspaceId).catch(function () {});
+                })
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'item_requests' }, function () {
+                    pullWorkspaceFromSupabase(state.currentWorkspaceId).catch(function () {});
+                })
+                .on('postgres_changes', { event: '*', schema: 'public', table: 'notifications' }, function () {
+                    pullWorkspaceFromSupabase(state.currentWorkspaceId).catch(function () {});
+                })
+                .subscribe();
+        }
+
+        window.manualSyncNow = async function () {
+            if (!supabaseClient) {
+                showToast('Data tersimpan secara lokal (atur URL & Key Supabase di Pengaturan)');
+                return;
+            }
+            try {
+                await pushWorkspaceToSupabase(state.currentWorkspaceId);
+                await pullWorkspaceFromSupabase(state.currentWorkspaceId);
+                showToast('Sinkronisasi Supabase berhasil');
+            } catch (err) {
+                setSyncIndicator('local', 'Gagal Sync');
+                showToast('Gagal menyinkronkan ke Supabase');
+            }
         };
 
         // ==========================================
