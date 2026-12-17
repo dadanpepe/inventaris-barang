@@ -2884,6 +2884,13 @@
             if (!isSilent) setSyncIndicator('syncing', 'Menarik data...');
 
             try {
+                const prevSnapshot = JSON.stringify({
+                    items: state.items,
+                    requests: state.requests,
+                    activities: state.activities,
+                    notifications: state.notifications
+                });
+
                 const accRes = await supabaseClient.from('user_accounts').select('*');
                 if (!accRes.error && Array.isArray(accRes.data)) {
                     dynamicAccounts = accRes.data;
@@ -2967,15 +2974,27 @@
                     });
                 }
 
-                const payload = {
+                const nextSnapshot = JSON.stringify({
                     items: state.items,
-                    activities: state.activities,
                     requests: state.requests,
-                    notifications: state.notifications,
-                    savedFilters: state.savedFilters
-                };
-                localStorage.setItem(getWorkspaceDbKey(wsId), JSON.stringify(payload));
-                renderAll();
+                    activities: state.activities,
+                    notifications: state.notifications
+                });
+
+                const hasDataChanged = nextSnapshot !== prevSnapshot;
+
+                if (hasDataChanged) {
+                    const payload = {
+                        items: state.items,
+                        activities: state.activities,
+                        requests: state.requests,
+                        notifications: state.notifications,
+                        savedFilters: state.savedFilters
+                    };
+                    localStorage.setItem(getWorkspaceDbKey(wsId), JSON.stringify(payload));
+                    renderAll();
+                }
+
                 setSyncIndicator('ok', 'Tersinkron');
             } finally {
                 isPullingSupabase = false;
