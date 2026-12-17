@@ -448,15 +448,6 @@
                             <i data-lucide="bell" class="w-4 h-4"></i>
                             <span id="notif-badge-count" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center animate-bounce">0</span>
                         </button>
-
-                        <!-- Panel Notifikasi (Responsif: Centered Fixed di HP, Dropdown di PC) -->
-                        <div id="notifications-panel" class="hidden modal-animate fixed left-1/2 -translate-x-1/2 top-[72px] w-[calc(100%-32px)] max-w-[360px] md:absolute md:left-auto md:right-0 md:top-auto md:translate-x-0 md:mt-2 md:w-80 bg-[#1E1B18] border border-[#322D28] rounded-3xl p-3 shadow-2xl z-50">
-                            <div class="flex items-center justify-between px-2 pb-2 border-b border-[#2A2520]">
-                                <span class="text-[12.5px] font-semibold text-[#F4F1ED]">Notifikasi Persetujuan</span>
-                                <button onclick="markAllNotificationsRead()" class="text-[11px] text-[#E8A864] hover:underline">Tandai dibaca</button>
-                            </div>
-                            <div id="notifications-list" class="max-h-72 overflow-y-auto divide-y divide-[#2A2520] my-1"></div>
-                        </div>
                     </div>
 
                     <!-- Pill Action Toolbar Admin -->
@@ -1291,6 +1282,19 @@
     <!-- Toast Notification -->
     <div id="toast-box" class="hidden fixed top-5 left-1/2 -translate-x-1/2 max-w-[90vw] text-center bg-[#2A241E] border border-[#E8A864]/50 text-[#F4F1ED] px-4 py-2.5 rounded-2xl text-[13px] font-medium shadow-2xl z-[60]"></div>
 
+    <!-- Panel Notifikasi Global (Responsif HP Portrait/Landscape & PC) -->
+    <div id="notifications-backdrop" onclick="closeAllPopovers()" class="hidden fixed inset-0 bg-black/45 backdrop-blur-[1px] z-[55] md:hidden"></div>
+    <div id="notifications-panel" onclick="event.stopPropagation()" class="hidden modal-animate fixed left-1/2 -translate-x-1/2 top-4 sm:top-14 w-[calc(100vw-24px)] max-w-[380px] max-h-[calc(100vh-110px)] md:top-16 md:left-auto md:right-8 md:translate-x-0 md:w-80 bg-[#1E1B18] border border-[#322D28] rounded-3xl p-3.5 shadow-2xl z-[60] flex flex-col">
+        <div class="flex items-center justify-between px-2 pb-2.5 border-b border-[#2A2520] shrink-0">
+            <span class="text-[13px] font-semibold text-[#F4F1ED]">Notifikasi Persetujuan</span>
+            <div class="flex items-center gap-3">
+                <button onclick="markAllNotificationsRead()" class="text-[11px] font-medium text-[#E8A864] hover:underline">Tandai dibaca</button>
+                <button onclick="closeAllPopovers()" class="md:hidden w-6 h-6 rounded-full bg-[#2A2520] text-[#D6CFC7] flex items-center justify-center text-[12px]" aria-label="Tutup">&times;</button>
+            </div>
+        </div>
+        <div id="notifications-list" class="overflow-y-auto divide-y divide-[#2A2520] my-1 flex-1 min-h-[64px]"></div>
+    </div>
+
     <script>
         // ==========================================
         // KONSTANTA & KONFIGURASI UNIT WILAYAH
@@ -1389,6 +1393,10 @@
 
         let supabaseClient = null;
         let supabaseRealtimeChannel = null;
+        let autoSyncPollTimer = null;
+        let isPullingSupabase = false;
+        let cameraStream = null;
+        let barcodeScanTimer = null;
         const DEFAULT_SUPABASE_CONFIG = {
             url: 'https://pqsvgnddazdfjfkysafw.supabase.co',
             anonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBxc3ZnbmRkYXpkZmpma3lzYWZ3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0MDU3MTksImV4cCI6MjExMjk4MTcxOX0.nL7tHnUl7W8MzNdFjhW8mtm4HjH0OobeSc4eR5ptCT4',
@@ -1712,8 +1720,9 @@
             renderAll();
 
             if (supabaseClient && supabaseConfig.autoSync) {
+                subscribeSupabaseRealtime();
+                startAutoSyncLoop();
                 await pullWorkspaceFromSupabase(wsId).catch(function () {});
-                pushWorkspaceToSupabase(wsId).catch(function () {});
             }
 
             showToast('Selamat datang, ' + state.session.operatorName);
@@ -1722,6 +1731,7 @@
         function logoutUser() {
             closeAllPopovers();
             stopLiveCamera();
+            stopAutoSyncLoop();
             localStorage.removeItem(SESSION_STORAGE_KEY);
             state.session = null;
             exitSelectionMode();
@@ -1819,6 +1829,7 @@
             applyRolePermissionsUI();
             renderAll();
             if (supabaseClient && supabaseConfig.autoSync) {
+                subscribeSupabaseRealtime();
                 pullWorkspaceFromSupabase(wsId).catch(function () {});
             }
             showToast('Beralih ke ' + getCurrentWorkspace().fullName);
@@ -1828,7 +1839,7 @@
         // NAVIGASI TAB & DROPDOWN POPOVER
         // ==========================================
         function closeAllPopovers() {
-            ['workspace-dropdown', 'notifications-panel', 'filter-dropdown', 'saved-filter-dropdown', 'location-dropdown'].forEach(function (id) {
+            ['workspace-dropdown', 'notifications-panel', 'notifications-backdrop', 'filter-dropdown', 'saved-filter-dropdown', 'location-dropdown'].forEach(function (id) {
                 const el = document.getElementById(id);
                 if (el) el.classList.add('hidden');
             });
@@ -2762,38 +2773,53 @@
         }
 
         function toggleNotificationsPanel(event) {
-            toggleDropdownMenu('notifications-panel', event);
-            updateBadgesAndNotificationsUI();
-        }
-
-        function markAllNotificationsRead() {
-            state.notifications.forEach(function (n) { n.read = true; });
-            saveState();
-            updateBadgesAndNotificationsUI();
+            if (event) event.stopPropagation();
+            const panel = document.getElementById('notifications-panel');
+            const backdrop = document.getElementById('notifications-backdrop');
+            if (!panel) return;
+            const willOpen = panel.classList.contains('hidden');
+            closeAllPopovers();
+            if (willOpen) {
+                panel.classList.remove('hidden');
+                if (backdrop) backdrop.classList.remove('hidden');
+                updateBadgesAndNotificationsUI();
+            }
         }
 
         function updateBadgesAndNotificationsUI() {
-            const pendingCount = state.requests.filter(function (r) { return r.status === 'pending'; }).length;
-            ['nav-request-badge', 'side-request-badge'].forEach(function (id) {
-                const el = document.getElementById(id);
+            const isPegawai = state.session && state.session.role === 'pegawai';
+            const pendingCount = (state.requests || []).filter(function (r) {
+                if (isPegawai && r.requesterName !== state.session.operatorName) return false;
+                return r.status === 'pending';
+            }).length;
+
+            const navBadge = document.getElementById('nav-request-badge');
+            const sideBadge = document.getElementById('side-request-badge');
+            [navBadge, sideBadge].forEach(function (el) {
                 if (!el) return;
-                el.textContent = pendingCount;
-                el.classList.toggle('hidden', pendingCount === 0);
+                if (pendingCount > 0) {
+                    el.textContent = pendingCount;
+                    el.classList.remove('hidden');
+                } else {
+                    el.classList.add('hidden');
+                }
             });
 
-            const relevantNotifs = state.notifications.filter(function (n) {
-                if (state.session && state.session.role === 'pegawai') {
-                    return n.recipientName === state.session.operatorName;
-                }
+            const relevantNotifs = (state.notifications || []).filter(function (n) {
+                if (isPegawai) return n.recipientName === state.session.operatorName;
                 return true;
             });
-
             const unreadCount = relevantNotifs.filter(function (n) { return !n.read; }).length;
+
+            const notifBadge = document.getElementById('notif-badge-count');
             const bellBtn = document.getElementById('btn-notif-bell');
-            const badgeEl = document.getElementById('notif-badge-count');
-            if (badgeEl) {
-                badgeEl.textContent = unreadCount;
-                badgeEl.classList.toggle('hidden', unreadCount === 0);
+            if (notifBadge) {
+                if (unreadCount > 0) {
+                    notifBadge.textContent = unreadCount;
+                    notifBadge.classList.remove('hidden');
+                } else {
+                    notifBadge.classList.add('hidden');
+                }
             }
             if (bellBtn) {
                 bellBtn.classList.toggle('bell-has-unread', unreadCount > 0);
@@ -2802,43 +2828,173 @@
             const listEl = document.getElementById('notifications-list');
             if (listEl) {
                 if (relevantNotifs.length === 0) {
-                    listEl.innerHTML = '<p class="text-[12px] text-textMuted text-center py-4">Belum ada notifikasi persetujuan</p>';
+                    listEl.innerHTML = '<div class="py-6 text-center text-[12.5px] text-textMuted">Belum ada notifikasi persetujuan.</div>';
                 } else {
-                    listEl.innerHTML = relevantNotifs.slice(0, 15).map(function (n) {
-                        return `<div class="py-2.5 px-2 ${n.read ? 'opacity-70' : ''}">
-                            <p class="text-[12px] font-semibold ${n.status === 'approved' ? 'text-emerald-300' : 'text-[#E8A864]'}">${n.title}</p>
-                            <p class="text-[11.5px] text-[#D6CFC7] mt-0.5">${n.message}</p>
-                            <p class="text-[10px] text-textMuted mt-1">${formatFullDateTimeID(n.createdAt)}</p>
+                    listEl.innerHTML = relevantNotifs.map(function (n) {
+                        const titleColor = n.status === 'approved' ? 'text-emerald-400' : (n.status === 'rejected' ? 'text-red-400' : 'text-[#E8A864]');
+                        return `<div class="py-3 px-2 ${n.read ? 'opacity-70' : ''}">
+                            <div class="flex items-start justify-between gap-2">
+                                <p class="text-[12.5px] font-semibold ${titleColor}">${n.title}</p>
+                                ${!n.read ? '<span class="w-2 h-2 rounded-full bg-[#E8A864] shrink-0 mt-1"></span>' : ''}
+                            </div>
+                            <p class="text-[12px] text-[#D6CFC7] mt-0.5 leading-snug">${n.message}</p>
+                            <p class="text-[10.5px] text-textMuted mt-1">${formatFullDateTimeID(n.createdAt)}</p>
                         </div>`;
                     }).join('');
                 }
             }
         }
 
-        // ==========================================
-        // KAMERA PEMINDAI BARCODE (HP & PC)
-        // ==========================================
-        let cameraStream = null;
-        let barcodeScanTimer = null;
+        function markAllNotificationsRead() {
+            const isPegawai = state.session && state.session.role === 'pegawai';
+            let changed = false;
+            (state.notifications || []).forEach(function (n) {
+                if (!n.read && (!isPegawai || n.recipientName === state.session.operatorName)) {
+                    n.read = true;
+                    changed = true;
+                }
+            });
+            if (changed) {
+                saveState();
+                updateBadgesAndNotificationsUI();
+                showToast('Semua notifikasi ditandai dibaca');
+            }
+        }
+
+        function startAutoSyncLoop() {
+            stopAutoSyncLoop();
+            if (!supabaseClient || !supabaseConfig.autoSync || !state.session) return;
+            autoSyncPollTimer = setInterval(function () {
+                if (document.visibilityState === 'visible' && state.session && supabaseClient && supabaseConfig.autoSync) {
+                    pullWorkspaceFromSupabase(state.currentWorkspaceId, true).catch(function () {});
+                }
+            }, 8000);
+        }
+
+        function stopAutoSyncLoop() {
+            if (autoSyncPollTimer) {
+                clearInterval(autoSyncPollTimer);
+                autoSyncPollTimer = null;
+            }
+        }
+
+        async function pullWorkspaceFromSupabase(wsId, isSilent) {
+            if (!supabaseClient || isPullingSupabase) return;
+            isPullingSupabase = true;
+            if (!isSilent) setSyncIndicator('syncing', 'Menarik data...');
+
+            try {
+                const accRes = await supabaseClient.from('user_accounts').select('*');
+                if (!accRes.error && Array.isArray(accRes.data)) {
+                    dynamicAccounts = accRes.data;
+                }
+
+                const [itemsRes, reqRes, actRes, notifRes] = await Promise.all([
+                    supabaseClient.from('items').select('*').eq('workspace_id', wsId),
+                    supabaseClient.from('item_requests').select('*').eq('workspace_id', wsId).order('created_at', { ascending: false }),
+                    supabaseClient.from('activities').select('*').eq('workspace_id', wsId).order('created_at', { ascending: false }).limit(60),
+                    supabaseClient.from('notifications').select('*').eq('workspace_id', wsId).order('created_at', { ascending: false }).limit(40)
+                ]);
+
+                if (!itemsRes.error && Array.isArray(itemsRes.data)) {
+                    if (itemsRes.data.length > 0) {
+                        state.items = itemsRes.data.map(function (row) {
+                            return {
+                                id: row.id,
+                                name: row.name,
+                                qty: Number(row.qty || 0),
+                                unit: row.unit || 'pcs',
+                                location: row.location,
+                                barcode: row.barcode || '',
+                                cost: Number(row.cost || 0),
+                                lowStockThreshold: Number(row.low_stock_threshold || 0),
+                                note: row.note || '',
+                                photoUrl: row.photo_url || '',
+                                archived: Boolean(row.archived)
+                            };
+                        });
+                    } else if (state.items.length > 0 && !isSilent) {
+                        await pushWorkspaceToSupabase(wsId);
+                    }
+                }
+
+                if (!reqRes.error && Array.isArray(reqRes.data)) {
+                    state.requests = reqRes.data.map(function (row) {
+                        return {
+                            id: row.id,
+                            itemId: row.item_id,
+                            itemName: row.item_name,
+                            qty: Number(row.qty || 0),
+                            unit: row.unit || 'pcs',
+                            requesterName: row.requester_name,
+                            division: row.division,
+                            note: row.note || '',
+                            status: row.status,
+                            processedBy: row.processed_by,
+                            createdAt: row.created_at,
+                            processedAt: row.processed_at
+                        };
+                    });
+                }
+
+                if (!actRes.error && Array.isArray(actRes.data) && actRes.data.length > 0) {
+                    state.activities = actRes.data.map(function (row) {
+                        return {
+                            id: row.id,
+                            type: row.type,
+                            itemId: row.item_id,
+                            itemName: row.item_name,
+                            detail: row.detail,
+                            delta: Number(row.delta || 0),
+                            reason: row.reason || '',
+                            location: row.location,
+                            timestamp: row.created_at
+                        };
+                    });
+                }
+
+                if (!notifRes.error && Array.isArray(notifRes.data)) {
+                    state.notifications = notifRes.data.map(function (row) {
+                        return {
+                            id: row.id,
+                            recipientName: row.recipient_name,
+                            title: row.title,
+                            message: row.message,
+                            status: row.status,
+                            read: Boolean(row.is_read),
+                            createdAt: row.created_at
+                        };
+                    });
+                }
+
+                const payload = {
+                    items: state.items,
+                    activities: state.activities,
+                    requests: state.requests,
+                    notifications: state.notifications,
+                    savedFilters: state.savedFilters
+                };
+                localStorage.setItem(getWorkspaceDbKey(wsId), JSON.stringify(payload));
+                renderAll();
+                setSyncIndicator('ok', 'Tersinkron');
+            } finally {
+                isPullingSupabase = false;
+            }
+        }
 
         async function toggleLiveCamera() {
             if (cameraStream) {
                 stopLiveCamera();
                 return;
             }
-
             const videoEl = document.getElementById('camera-preview-video');
             const statusText = document.getElementById('camera-status-text');
             const btnLabel = document.getElementById('btn-toggle-camera-label');
-
             if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-                if (statusText) statusText.textContent = 'Browser/perangkat tidak mendukung akses kamera langsung';
-                showToast('Gunakan input kode batang atau Simulasi Pindai');
+                showToast('Browser tidak mendukung akses kamera langsung');
                 return;
             }
-
             try {
-                if (statusText) statusText.textContent = 'Meminta izin kamera perangkat...';
                 cameraStream = await navigator.mediaDevices.getUserMedia({
                     video: { facingMode: { ideal: 'environment' } },
                     audio: false
@@ -2848,31 +3004,25 @@
                     videoEl.classList.remove('hidden');
                 }
                 if (btnLabel) btnLabel.textContent = 'Matikan Kamera';
-                if (statusText) statusText.textContent = 'Kamera aktif • Arahkan ke barcode barang';
+                if (statusText) statusText.textContent = 'Arahkan kamera ke kode batang barang';
 
                 if ('BarcodeDetector' in window) {
-                    const detector = new window.BarcodeDetector({
-                        formats: ['code_128', 'code_39', 'ean_13', 'ean_8', 'qr_code', 'upc_a', 'upc_e']
-                    });
+                    const detector = new BarcodeDetector({ formats: ['ean_13', 'ean_8', 'code_128', 'code_39', 'qr_code'] });
                     barcodeScanTimer = setInterval(async function () {
                         if (!videoEl || videoEl.readyState < 2) return;
                         try {
                             const codes = await detector.detect(videoEl);
                             if (codes && codes.length > 0 && codes[0].rawValue) {
-                                const detectedCode = codes[0].rawValue.trim();
+                                const detected = String(codes[0].rawValue).trim();
+                                document.getElementById('manual-barcode-input').value = detected;
                                 stopLiveCamera();
-                                document.getElementById('manual-barcode-input').value = detectedCode;
                                 submitManualBarcode();
                             }
-                        } catch (err) {}
-                    }, 550);
-                } else if (statusText) {
-                    statusText.textContent = 'Kamera aktif (ketik/scan USB jika deteksi otomatis tidak didukung)';
+                        } catch (e) {}
+                    }, 600);
                 }
             } catch (err) {
-                cameraStream = null;
-                if (statusText) statusText.textContent = 'Izin kamera ditolak atau tidak tersedia (pastikan HTTPS)';
-                showToast('Kamera tidak dapat diakses pada perangkat ini');
+                showToast('Izin kamera ditolak atau tidak tersedia');
             }
         }
 
@@ -3568,19 +3718,19 @@
             supabaseRealtimeChannel = supabaseClient
                 .channel('cinere-realtime-sync')
                 .on('postgres_changes', { event: '*', schema: 'public', table: 'user_accounts' }, function () {
-                    pullWorkspaceFromSupabase(state.currentWorkspaceId).catch(function () {});
+                    pullWorkspaceFromSupabase(state.currentWorkspaceId, true).catch(function () {});
                 })
                 .on('postgres_changes', { event: '*', schema: 'public', table: 'items' }, function () {
-                    pullWorkspaceFromSupabase(state.currentWorkspaceId).catch(function () {});
+                    pullWorkspaceFromSupabase(state.currentWorkspaceId, true).catch(function () {});
                 })
                 .on('postgres_changes', { event: '*', schema: 'public', table: 'item_requests' }, function () {
-                    pullWorkspaceFromSupabase(state.currentWorkspaceId).catch(function () {});
+                    pullWorkspaceFromSupabase(state.currentWorkspaceId, true).catch(function () {});
                 })
                 .on('postgres_changes', { event: '*', schema: 'public', table: 'activities' }, function () {
-                    pullWorkspaceFromSupabase(state.currentWorkspaceId).catch(function () {});
+                    pullWorkspaceFromSupabase(state.currentWorkspaceId, true).catch(function () {});
                 })
                 .on('postgres_changes', { event: '*', schema: 'public', table: 'notifications' }, function () {
-                    pullWorkspaceFromSupabase(state.currentWorkspaceId).catch(function () {});
+                    pullWorkspaceFromSupabase(state.currentWorkspaceId, true).catch(function () {});
                 })
                 .subscribe(function (status) {
                     if (status === 'SUBSCRIBED') {
@@ -3592,7 +3742,7 @@
         // Sinkronisasi otomatis saat tab browser/HP dibuka kembali atau berpindah antar-tab
         document.addEventListener('visibilitychange', function () {
             if (document.visibilityState === 'visible' && supabaseClient && supabaseConfig.autoSync) {
-                pullWorkspaceFromSupabase(state.currentWorkspaceId).catch(function () {});
+                pullWorkspaceFromSupabase(state.currentWorkspaceId, true).catch(function () {});
             }
         });
 
@@ -3655,6 +3805,7 @@
 
             if (supabaseClient && supabaseConfig.autoSync) {
                 pullWorkspaceFromSupabase(state.currentWorkspaceId).catch(function () {});
+                if (state.session) startAutoSyncLoop();
             }
 
             if (window.lucide && typeof window.lucide.createIcons === 'function') {
