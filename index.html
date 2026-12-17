@@ -14,6 +14,8 @@
     <script src="https://unpkg.com/lucide@latest"></script>
     <!-- Supabase JS SDK v2 -->
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- JsBarcode untuk Kode Batang Otomatis & Cetak -->
+    <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
 
     <script>
         tailwind.config = {
@@ -1131,25 +1133,47 @@
                                 <i data-lucide="image" class="w-7 h-7"></i>
                             </div>
                             <div class="flex-1 space-y-2">
-                                <label class="inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-[#46301C] hover:bg-[#593D24] text-[#E8A864] text-[12.5px] font-semibold cursor-pointer transition">
-                                    <i data-lucide="camera" class="w-4 h-4"></i>
-                                    <span>Pilih / Ambil Foto</span>
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <label for="form-item-photo-input" class="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2 rounded-2xl bg-[#46301C] hover:bg-[#593D24] text-[#E8A864] text-[12px] font-semibold transition">
+                                        <i data-lucide="camera" class="w-3.5 h-3.5"></i>
+                                        <span>Pilih / Ambil Foto</span>
+                                    </label>
                                     <input type="file" id="form-item-photo-input" accept="image/*" capture="environment" onchange="handleItemPhotoSelect(event)" class="hidden">
-                                </label>
-                                <div class="flex items-center gap-3">
-                                    <button type="button" id="btn-remove-item-photo" onclick="clearItemPhotoForm()" class="hidden text-[11.5px] text-red-400 hover:underline">Hapus foto</button>
-                                    <span id="form-photo-status" class="text-[11px] text-textMuted">JPG/PNG, otomatis dikompres</span>
+                                    <button type="button" id="btn-remove-item-photo" onclick="clearItemPhotoForm()" class="hidden px-3 py-2 rounded-2xl bg-red-950/50 hover:bg-red-900/60 text-red-300 text-[12px] font-semibold transition">
+                                        Hapus
+                                    </button>
                                 </div>
+                                <p id="form-photo-status" class="text-[11px] text-textMuted">JPG/PNG, otomatis dikompres</p>
                             </div>
                         </div>
                     </div>
 
                     <input type="text" id="form-item-name" required placeholder="Nama barang (mis. Kertas HVS A4)" class="w-full bg-[#141210] border border-[#2E2924] rounded-2xl px-4 py-3 text-[14px] text-[#F4F1ED] outline-none">
                     <div class="grid grid-cols-2 gap-2.5">
-                        <input type="number" step="any" id="form-item-qty" required placeholder="Jumlah awal" class="w-full bg-[#141210] border border-[#2E2924] rounded-2xl px-4 py-3 text-[14px] text-[#F4F1ED] outline-none">
-                        <input type="text" id="form-item-unit" value="pcs" required placeholder="Satuan (pcs/rim)" class="w-full bg-[#141210] border border-[#2E2924] rounded-2xl px-4 py-3 text-[14px] text-[#F4F1ED] outline-none">
+                        <input type="number" id="form-item-qty" min="0" step="any" placeholder="Jumlah awal" class="w-full bg-[#141210] border border-[#2E2924] rounded-2xl px-4 py-3 text-[14px] text-[#F4F1ED] outline-none">
+                        <input type="text" id="form-item-unit" placeholder="pcs" value="pcs" class="w-full bg-[#141210] border border-[#2E2924] rounded-2xl px-4 py-3 text-[14px] text-[#F4F1ED] outline-none">
                     </div>
-                    <input type="text" id="form-item-barcode" placeholder="Kode batang / SKU (opsional)" class="w-full bg-[#141210] border border-[#2E2924] rounded-2xl px-4 py-3 text-[14px] text-[#F4F1ED] outline-none">
+
+                    <input type="text" id="form-item-barcode" oninput="renderFormBarcodePreview()" placeholder="Kode batang / SKU (opsional)" class="w-full bg-[#141210] border border-[#2E2924] rounded-2xl px-4 py-3 text-[14px] text-[#F4F1ED] outline-none">
+                    <!-- Generator Kode Batang Otomatis & Pratinjau Cetak -->
+                    <div class="bg-[#141210] border border-[#2E2924] rounded-2xl p-3 space-y-2.5">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[11px] uppercase tracking-wider text-textMuted font-semibold">Kode Batang Otomatis</span>
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" onclick="generateAutoBarcodeForForm()" class="px-3 py-1.5 rounded-xl bg-[#46301C] hover:bg-[#593D24] text-[#E8A864] text-[11.5px] font-semibold transition">
+                                    Buat Otomatis
+                                </button>
+                                <button type="button" onclick="printItemBarcode()" class="px-3 py-1.5 rounded-xl bg-[#26221E] hover:bg-[#322C27] text-[#F4F1ED] text-[11.5px] font-semibold flex items-center gap-1 transition">
+                                    <i data-lucide="printer" class="w-3.5 h-3.5 text-[#E8A864]"></i>
+                                    <span>Cetak</span>
+                                </button>
+                            </div>
+                        </div>
+                        <div id="form-barcode-preview-wrap" class="hidden bg-white rounded-xl p-2.5 flex flex-col items-center justify-center overflow-hidden">
+                            <svg id="form-barcode-svg" class="max-w-full h-14"></svg>
+                            <span id="form-barcode-caption" class="text-[10.5px] font-medium text-neutral-700 mt-1 truncate max-w-full"></span>
+                        </div>
+                    </div>
                     <input type="text" id="form-item-note" placeholder="Catatan tambahan (opsional)" class="w-full bg-[#141210] border border-[#2E2924] rounded-2xl px-4 py-3 text-[14px] text-[#F4F1ED] outline-none">
                 </div>
 
@@ -1283,14 +1307,17 @@
     <div id="toast-box" class="hidden fixed top-5 left-1/2 -translate-x-1/2 max-w-[90vw] text-center bg-[#2A241E] border border-[#E8A864]/50 text-[#F4F1ED] px-4 py-2.5 rounded-2xl text-[13px] font-medium shadow-2xl z-[60]"></div>
 
     <!-- Panel Notifikasi Global (Responsif HP Portrait/Landscape & PC) -->
-    <div id="notifications-backdrop" onclick="closeAllPopovers()" class="hidden fixed inset-0 bg-black/45 backdrop-blur-[1px] z-[55] md:hidden"></div>
-    <div id="notifications-panel" onclick="event.stopPropagation()" class="hidden modal-animate fixed left-1/2 -translate-x-1/2 top-4 sm:top-14 w-[calc(100vw-24px)] max-w-[380px] max-h-[calc(100vh-110px)] md:top-16 md:left-auto md:right-8 md:translate-x-0 md:w-80 bg-[#1E1B18] border border-[#322D28] rounded-3xl p-3.5 shadow-2xl z-[60] flex flex-col">
-        <div class="flex items-center justify-between px-2 pb-2.5 border-b border-[#2A2520] shrink-0">
-            <span class="text-[13px] font-semibold text-[#F4F1ED]">Notifikasi Persetujuan</span>
-            <div class="flex items-center gap-3">
-                <button onclick="markAllNotificationsRead()" class="text-[11px] font-medium text-[#E8A864] hover:underline">Tandai dibaca</button>
-                <button onclick="closeAllPopovers()" class="md:hidden w-6 h-6 rounded-full bg-[#2A2520] text-[#D6CFC7] flex items-center justify-center text-[12px]" aria-label="Tutup">&times;</button>
+    <div id="notifications-backdrop" onclick="closeAllPopovers()" class="hidden fixed inset-0 bg-black/50 backdrop-blur-[1px] z-[55] md:hidden"></div>
+    <div id="notifications-panel" onclick="event.stopPropagation()" class="hidden modal-animate fixed inset-x-3 mx-auto top-12 w-auto max-w-[380px] max-h-[70vh] md:inset-x-auto md:mx-0 md:top-16 md:right-8 md:w-80 bg-[#1E1B18] border border-[#322D28] rounded-3xl p-3.5 shadow-2xl z-[60] flex flex-col overflow-hidden">
+        <div class="flex items-center justify-between gap-2 px-1.5 pb-2.5 border-b border-[#2A2520] shrink-0">
+            <span class="text-[13px] font-semibold text-[#F4F1ED] truncate">Notifikasi Persetujuan</span>
+            <div class="flex items-center gap-2.5 shrink-0">
+                <button onclick="markAllNotificationsRead()" class="text-[11px] font-medium text-[#E8A864] hover:underline whitespace-nowrap">Tandai dibaca</button>
+                <button onclick="closeAllPopovers()" class="md:hidden w-6 h-6 rounded-full bg-[#2A2520] text-[#D6CFC7] flex items-center justify-center text-[13px]" aria-label="Tutup">&times;</button>
             </div>
+        </div>
+        <div id="notifications-list" class="overflow-y-auto overflow-x-hidden divide-y divide-[#2A2520] my-1 flex-1 min-h-[64px] break-words"></div>
+    </div>
         </div>
         <div id="notifications-list" class="overflow-y-auto divide-y divide-[#2A2520] my-1 flex-1 min-h-[64px]"></div>
     </div>
@@ -2366,8 +2393,101 @@
             document.getElementById('form-item-cost').value = '';
             document.getElementById('form-item-threshold').value = '';
             clearItemPhotoForm();
+            renderFormBarcodePreview();
             document.getElementById('item-form-modal').classList.remove('hidden');
             if (window.lucide) window.lucide.createIcons();
+        }
+
+        function openEditItemModal(itemId) {
+            const it = state.items.find(function (x) { return x.id === itemId; });
+            if (!it) return;
+            document.getElementById('item-form-title').textContent = 'Edit Barang';
+            document.getElementById('form-item-id').value = it.id;
+            document.getElementById('form-item-name').value = it.name;
+            document.getElementById('form-item-qty').value = it.qty;
+            document.getElementById('form-item-unit').value = it.unit || 'pcs';
+            document.getElementById('form-item-barcode').value = it.barcode || '';
+            document.getElementById('form-item-note').value = it.note || '';
+            document.getElementById('form-item-cost').value = it.cost || '';
+            document.getElementById('form-item-threshold').value = it.lowStockThreshold || '';
+
+            if (it.photoUrl) {
+                document.getElementById('form-item-photo-data').value = it.photoUrl;
+                document.getElementById('form-photo-preview-box').innerHTML = `<img src="${it.photoUrl}" class="w-full h-full object-cover">`;
+                document.getElementById('btn-remove-item-photo').classList.remove('hidden');
+            } else {
+                clearItemPhotoForm();
+            }
+
+            renderFormBarcodePreview();
+            document.getElementById('item-form-modal').classList.remove('hidden');
+            if (window.lucide) window.lucide.createIcons();
+        }
+
+        function generateAutoBarcodeForForm() {
+            const ws = getCurrentWorkspace();
+            const prefix = ws.id === 'kecamatan_cinere' ? 'KEC' : ws.id.replace('kel_', '').toUpperCase().slice(0, 4);
+            const suffix = String(Date.now()).slice(-5);
+            const code = 'CNR-' + prefix + '-' + suffix;
+            const inp = document.getElementById('form-item-barcode');
+            if (inp) inp.value = code;
+            renderFormBarcodePreview();
+            showToast('Kode batang otomatis dibuat: ' + code);
+        }
+
+        function renderFormBarcodePreview() {
+            const code = ((document.getElementById('form-item-barcode') && document.getElementById('form-item-barcode').value) || '').trim();
+            const name = ((document.getElementById('form-item-name') && document.getElementById('form-item-name').value) || '').trim();
+            const wrap = document.getElementById('form-barcode-preview-wrap');
+            const svg = document.getElementById('form-barcode-svg');
+            const caption = document.getElementById('form-barcode-caption');
+            if (!wrap || !svg) return;
+            if (!code || typeof window.JsBarcode !== 'function') {
+                wrap.classList.add('hidden');
+                return;
+            }
+            try {
+                window.JsBarcode(svg, code, {
+                    format: 'CODE128',
+                    lineColor: '#111111',
+                    width: 1.8,
+                    height: 44,
+                    displayValue: true,
+                    fontSize: 12,
+                    margin: 4
+                });
+                if (caption) caption.textContent = name || getCurrentWorkspace().shortName;
+                wrap.classList.remove('hidden');
+            } catch (e) {
+                wrap.classList.add('hidden');
+            }
+        }
+
+        function printItemBarcode() {
+            const code = ((document.getElementById('form-item-barcode') && document.getElementById('form-item-barcode').value) || '').trim();
+            const name = ((document.getElementById('form-item-name') && document.getElementById('form-item-name').value) || 'Barang Inventaris').trim();
+            if (!code) {
+                generateAutoBarcodeForForm();
+            }
+            const finalCode = (document.getElementById('form-item-barcode').value || '').trim();
+            const svgEl = document.getElementById('form-barcode-svg');
+            const svgMarkup = svgEl ? svgEl.outerHTML : '';
+            const win = window.open('', '_blank', 'width=420,height=320');
+            if (!win) {
+                showToast('Izinkan pop-up browser untuk mencetak label');
+                return;
+            }
+            win.document.write(
+                '<!DOCTYPE html><html><head><title>Cetak Barcode - ' + name + '</title>' +
+                '<style>body{font-family:Arial,sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;background:#fff;}' +
+                '.label{border:1px dashed #999;padding:14px 20px;border-radius:8px;text-align:center;}' +
+                '.title{font-size:13px;font-weight:bold;margin:0 0 6px;}' +
+                '.sub{font-size:10px;color:#555;margin:6px 0 0;}</style></head><body>' +
+                '<div class="label"><p class="title">' + name + '</p>' + svgMarkup +
+                '<p class="sub">' + getCurrentWorkspace().pbjLocation + ' • ' + finalCode + '</p></div>' +
+                '<script>window.onload=function(){window.print();};<\/script></body></html>'
+            );
+            win.document.close();
         }
 
         function openEditItemModal(itemId) {
@@ -2881,7 +3001,7 @@
         async function pullWorkspaceFromSupabase(wsId, isSilent) {
             if (!supabaseClient || isPullingSupabase) return;
             isPullingSupabase = true;
-            if (!isSilent) setSyncIndicator('syncing', 'Menarik data...');
+            if (!isSilent) setSyncIndicator('syncing', 'Menyinkronkan...');
 
             try {
                 const prevSnapshot = JSON.stringify({
