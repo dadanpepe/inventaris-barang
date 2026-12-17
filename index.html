@@ -449,8 +449,8 @@
                             <span id="notif-badge-count" class="hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center animate-bounce">0</span>
                         </button>
 
-                        <!-- Panel Notifikasi -->
-                        <div id="notifications-panel" class="hidden modal-animate absolute right-0 mt-2 w-80 bg-[#1E1B18] border border-[#322D28] rounded-3xl p-3 shadow-2xl z-50">
+                        <!-- Panel Notifikasi (Responsif: Centered Fixed di HP, Dropdown di PC) -->
+                        <div id="notifications-panel" class="hidden modal-animate fixed left-1/2 -translate-x-1/2 top-[72px] w-[calc(100%-32px)] max-w-[360px] md:absolute md:left-auto md:right-0 md:top-auto md:translate-x-0 md:mt-2 md:w-80 bg-[#1E1B18] border border-[#322D28] rounded-3xl p-3 shadow-2xl z-50">
                             <div class="flex items-center justify-between px-2 pb-2 border-b border-[#2A2520]">
                                 <span class="text-[12.5px] font-semibold text-[#F4F1ED]">Notifikasi Persetujuan</span>
                                 <button onclick="markAllNotificationsRead()" class="text-[11px] text-[#E8A864] hover:underline">Tandai dibaca</button>
@@ -1289,7 +1289,7 @@
     </div>
 
     <!-- Toast Notification -->
-    <div id="toast-box" class="hidden fixed top-5 left-1/2 -translate-x-1/2 bg-[#2A241E] border border-[#E8A864]/50 text-[#F4F1ED] px-4 py-2.5 rounded-full text-[13px] font-medium shadow-2xl z-[60]"></div>
+    <div id="toast-box" class="hidden fixed top-5 left-1/2 -translate-x-1/2 max-w-[90vw] text-center bg-[#2A241E] border border-[#E8A864]/50 text-[#F4F1ED] px-4 py-2.5 rounded-2xl text-[13px] font-medium shadow-2xl z-[60]"></div>
 
     <script>
         // ==========================================
@@ -1390,7 +1390,7 @@
         let supabaseClient = null;
         let supabaseRealtimeChannel = null;
         const DEFAULT_SUPABASE_CONFIG = {
-            url: 'https://pqsvgnddazdfjfkysafw.supabase.co/rest/v1/',
+            url: 'https://pqsvgnddazdfjfkysafw.supabase.co',
             anonKey: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBxc3ZnbmRkYXpkZmpma3lzYWZ3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0MDU3MTksImV4cCI6MjExMjk4MTcxOX0.nL7tHnUl7W8MzNdFjhW8mtm4HjH0OobeSc4eR5ptCT4',
             autoSync: true
         };
@@ -1434,7 +1434,7 @@
             clearTimeout(window._toastTimer);
             window._toastTimer = setTimeout(function () {
                 box.classList.add('hidden');
-            }, 2600);
+            }, 3000);
         }
 
         // ==========================================
@@ -1598,30 +1598,97 @@
                 return;
             }
 
-            if (supabaseClient && dynamicAccounts.length === 0) {
+            // Selalu ambil data terbaru dari database Supabase saat login jika terhubung
+            if (supabaseClient) {
                 await fetchAccountsForLogin();
             }
 
-            let expectedPin = state.loginRole === 'operator' ? ws.pin : PEGAWAI_DEFAULT_PIN;
+            const cleanName = operatorName.toLowerCase();
+            const isRoleAdmin = state.loginRole === 'operator';
+
+            // 1. Cari akun yang cocok persis (Nama + Unit + Peran) di database
             const matchedAcc = dynamicAccounts.find(function (acc) {
                 return acc.workspace_id === wsId &&
                     acc.role === state.loginRole &&
-                    (acc.full_name || '').trim().toLowerCase() === operatorName.toLowerCase();
+                    (acc.full_name || '').trim().toLowerCase() === cleanName;
             });
-            if (matchedAcc && matchedAcc.pin) {
-                expectedPin = matchedAcc.pin;
+
+            // 2. Jika database aktif, WAJIB terdaftar & tidak boleh lintas peran atau lintas unit
+            if (supabaseClient && dynamicAccounts.length > 0) {
+                if (!matchedAcc) {
+                    const wrongRoleAcc = dynamicAccounts.find(function (acc) {
+                        return acc.workspace_id === wsId &&
+                            acc.role !== state.loginRole &&
+                            (acc.full_name || '').trim().toLowerCase() === cleanName;
+                    });
+
+                    if (wrongRoleAcc) {
+                        const roleLabel = wrongRoleAcc.role === 'operator' ? 'Admin / Petugas' : 'Pegawai';
+                        const targetLabel = isRoleAdmin ? 'Admin / Petugas' : 'Pegawai';
+                        const msg = 'Akses ditolak: Akun "' + operatorName + '" adalah akun ' + roleLabel + ' dan hanya dapat masuk melalui tab ' + roleLabel + ', bukan ' + targetLabel + '.';
+                        errBox.textContent = msg;
+                        errBox.classList.remove('hidden');
+                        showToast(msg);
+                        return;
+                    }
+
+                    const wrongUnitAcc = dynamicAccounts.find(function (acc) {
+                        return acc.workspace_id !== wsId &&
+                            (acc.full_name || '').trim().toLowerCase() === cleanName;
+                    });
+
+                    if (wrongUnitAcc) {
+                        const originWs = getWorkspaceById(wrongUnitAcc.workspace_id);
+                        const msg = 'Akses ditolak: Akun "' + operatorName + '" terdaftar di ' + originWs.shortName + ', tidak memiliki akses ke ' + ws.shortName + '.';
+                        errBox.textContent = msg;
+                        errBox.classList.remove('hidden');
+                        showToast(msg);
+                        return;
+                    }
+
+                    const msg = 'Akses ditolak: Nama "' + operatorName + '" tidak terdaftar sebagai ' + (isRoleAdmin ? 'Admin / Petugas' : 'Pegawai') + ' di ' + ws.shortName + ' pada database.';
+                    errBox.textContent = msg;
+                    errBox.classList.remove('hidden');
+                    showToast(msg);
+                    return;
+                }
+            } else if (!matchedAcc) {
+                // Mode offline / fallback: pastikan nama default admin & pegawai juga tidak tertukar
+                const defaultOpLower = (ws.defaultOperator || '').trim().toLowerCase();
+                const defaultPegLower = (ws.defaultPegawai || '').trim().toLowerCase();
+                if (isRoleAdmin && cleanName === defaultPegLower) {
+                    const msg = 'Akses ditolak: Akun pegawai tidak dapat masuk melalui menu Admin / Petugas.';
+                    errBox.textContent = msg;
+                    errBox.classList.remove('hidden');
+                    showToast(msg);
+                    return;
+                }
+                if (!isRoleAdmin && cleanName === defaultOpLower) {
+                    const msg = 'Akses ditolak: Akun Admin / Petugas tidak dapat masuk melalui menu Pegawai.';
+                    errBox.textContent = msg;
+                    errBox.classList.remove('hidden');
+                    showToast(msg);
+                    return;
+                }
             }
 
+            // 3. Validasi PIN ketat sesuai database (tanpa fallback silang)
+            const expectedPin = matchedAcc
+                ? String(matchedAcc.pin || '').trim()
+                : (isRoleAdmin ? ws.pin : PEGAWAI_DEFAULT_PIN);
+
             if (pinVal !== expectedPin) {
-                errBox.textContent = state.loginRole === 'operator'
-                    ? 'PIN Akses Unit tidak sesuai untuk ' + ws.shortName + '.'
-                    : 'PIN Pegawai tidak sesuai.';
+                const msg = isRoleAdmin
+                    ? 'PIN Akses Admin / Petugas tidak sesuai untuk ' + ws.shortName + '.'
+                    : 'PIN Akses Pegawai tidak sesuai.';
+                errBox.textContent = msg;
                 errBox.classList.remove('hidden');
+                showToast(msg);
                 return;
             }
 
             errBox.classList.add('hidden');
-            const lockedDivision = state.loginRole === 'pegawai'
+            const lockedDivision = !isRoleAdmin
                 ? ((matchedAcc && matchedAcc.division) ? matchedAcc.division : resolveEmployeeDivisionByName(wsId, operatorName))
                 : ws.pbjLocation;
 
@@ -1631,7 +1698,7 @@
                 role: state.loginRole,
                 operatorName: matchedAcc ? matchedAcc.full_name : operatorName,
                 division: lockedDivision,
-                isMasterAdmin: state.loginRole === 'operator' && Boolean(matchedAcc ? matchedAcc.is_master_admin : ws.isMasterAdmin)
+                isMasterAdmin: isRoleAdmin && Boolean(matchedAcc ? matchedAcc.is_master_admin : ws.isMasterAdmin)
             };
 
             localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(state.session));
@@ -1650,84 +1717,6 @@
             }
 
             showToast('Selamat datang, ' + state.session.operatorName);
-        }
-
-        function onLoginNameInput() {
-            if (state.loginRole !== 'pegawai') return;
-            const wsId = document.getElementById('login-workspace-select').value;
-            const nameVal = (document.getElementById('login-operator-name').value || '').trim();
-            const divInput = document.getElementById('login-division-name');
-            if (!divInput) return;
-
-            if (nameVal.length > 0) {
-                divInput.value = resolveEmployeeDivisionByName(wsId, nameVal);
-                divInput.readOnly = true;
-            } else {
-                divInput.value = '';
-            }
-        }
-
-        function handleLoginSubmit(event) {
-            event.preventDefault();
-            const wsId = document.getElementById('login-workspace-select').value;
-            const ws = getWorkspaceById(wsId);
-            const operatorName = (document.getElementById('login-operator-name').value || '').trim();
-            const pinVal = (document.getElementById('login-pin-input').value || '').trim();
-            const errBox = document.getElementById('login-error-box');
-
-            if (!operatorName) {
-                errBox.textContent = 'Silakan ketik Nama Petugas / Pegawai terlebih dahulu.';
-                errBox.classList.remove('hidden');
-                return;
-            }
-
-            let expectedPin = state.loginRole === 'operator' ? ws.pin : PEGAWAI_DEFAULT_PIN;
-            const matchedAcc = dynamicAccounts.find(function (acc) {
-                return acc.workspace_id === wsId &&
-                    acc.role === state.loginRole &&
-                    (acc.full_name || '').trim().toLowerCase() === operatorName.toLowerCase();
-            });
-            if (matchedAcc && matchedAcc.pin) {
-                expectedPin = matchedAcc.pin;
-            }
-
-            if (pinVal !== expectedPin) {
-                errBox.textContent = state.loginRole === 'operator'
-                    ? 'PIN Akses Unit tidak sesuai untuk ' + ws.shortName + '.'
-                    : 'PIN Pegawai tidak sesuai.';
-                errBox.classList.remove('hidden');
-                return;
-            }
-
-            errBox.classList.add('hidden');
-            const lockedDivision = state.loginRole === 'pegawai'
-                ? resolveEmployeeDivisionByName(wsId, operatorName)
-                : ws.pbjLocation;
-
-            state.session = {
-                workspaceId: wsId,
-                role: state.loginRole,
-                operatorName: operatorName,
-                division: lockedDivision,
-                isMasterAdmin: state.loginRole === 'operator' && Boolean(ws.isMasterAdmin)
-            };
-
-            localStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify(state.session));
-            loadWorkspaceDatabase(wsId);
-
-            document.getElementById('login-screen').classList.add('hidden');
-            document.getElementById('app-shell').classList.remove('hidden');
-
-            applyRolePermissionsUI();
-            switchTab('items');
-            renderAll();
-
-            if (supabaseClient && supabaseConfig.autoSync) {
-                pushWorkspaceToSupabase(wsId).catch(function () {});
-                pullWorkspaceFromSupabase(wsId).catch(function () {});
-            }
-
-            showToast('Selamat datang, ' + operatorName);
         }
 
         function logoutUser() {
@@ -1820,6 +1809,10 @@
         }
 
         function switchWorkspace(wsId) {
+            if (state.session && !state.session.isMasterAdmin && wsId !== state.session.workspaceId) {
+                showToast('Akses ditolak: Anda hanya memiliki akses ke ' + getWorkspaceById(state.session.workspaceId).shortName);
+                return;
+            }
             closeAllPopovers();
             state.locationFilter = 'ALL';
             loadWorkspaceDatabase(wsId);
@@ -3381,17 +3374,12 @@
                         acc.role === state.session.role &&
                         (acc.full_name || '').trim().toLowerCase() === state.session.operatorName.toLowerCase();
                 });
-                const accId = state.session.accountId || (matchedExisting ? matchedExisting.id : ('acc-' + state.session.role + '-' + wsId + '-' + state.session.operatorName.toLowerCase().replace(/[^a-z0-9]/g, '_')));
-                await supabaseClient.from('user_accounts').upsert({
-                    id: accId,
-                    workspace_id: wsId,
-                    role: state.session.role,
-                    full_name: state.session.operatorName,
-                    division: (matchedExisting && matchedExisting.division) ? matchedExisting.division : (state.session.division || ws.defaultDivision),
-                    pin: (matchedExisting && matchedExisting.pin) ? matchedExisting.pin : (state.session.role === 'operator' ? ws.pin : PEGAWAI_DEFAULT_PIN),
-                    is_master_admin: Boolean(state.session.isMasterAdmin),
-                    last_login_at: new Date().toISOString()
-                });
+                // Hanya perbarui waktu login jika akun memang terdaftar di database (tidak menimpa role/PIN)
+                if (matchedExisting) {
+                    await supabaseClient.from('user_accounts')
+                        .update({ last_login_at: new Date().toISOString() })
+                        .eq('id', matchedExisting.id);
+                }
             }
 
             if (state.items.length > 0) {
