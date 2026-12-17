@@ -1746,7 +1746,7 @@
             if (supabaseClient && supabaseConfig.autoSync) {
                 subscribeSupabaseRealtime();
                 startAutoSyncLoop();
-                await pullWorkspaceFromSupabase(wsId).catch(function () {});
+                await pullWorkspaceFromSupabase(wsId, true).catch(function () {});
             }
 
             showToast('Selamat datang, ' + state.session.operatorName);
@@ -1854,7 +1854,7 @@
             renderAll();
             if (supabaseClient && supabaseConfig.autoSync) {
                 subscribeSupabaseRealtime();
-                pullWorkspaceFromSupabase(wsId).catch(function () {});
+                pullWorkspaceFromSupabase(wsId, true).catch(function () {});
             }
             showToast('Beralih ke ' + getCurrentWorkspace().fullName);
         }
@@ -2485,31 +2485,6 @@
                 '<script>window.onload=function(){window.print();};<\/script></body></html>'
             );
             win.document.close();
-        }
-
-        function openEditItemModal(itemId) {
-            const it = state.items.find(function (x) { return x.id === itemId; });
-            if (!it) return;
-            document.getElementById('item-form-title').textContent = 'Edit Barang';
-            document.getElementById('form-item-id').value = it.id;
-            document.getElementById('form-item-name').value = it.name;
-            document.getElementById('form-item-qty').value = it.qty;
-            document.getElementById('form-item-unit').value = it.unit || 'pcs';
-            document.getElementById('form-item-barcode').value = it.barcode || '';
-            document.getElementById('form-item-note').value = it.note || '';
-            document.getElementById('form-item-cost').value = it.cost || '';
-            document.getElementById('form-item-threshold').value = it.lowStockThreshold || '';
-
-            if (it.photoUrl) {
-                document.getElementById('form-item-photo-data').value = it.photoUrl;
-                document.getElementById('form-photo-preview-box').innerHTML = `<img src="${it.photoUrl}" class="w-full h-full object-cover">`;
-                document.getElementById('btn-remove-item-photo').classList.remove('hidden');
-            } else {
-                clearItemPhotoForm();
-            }
-
-            document.getElementById('item-form-modal').classList.remove('hidden');
-            if (window.lucide) window.lucide.createIcons();
         }
 
         function closeItemFormModal() {
@@ -3940,7 +3915,7 @@
             }
 
             if (supabaseClient && supabaseConfig.autoSync) {
-                pullWorkspaceFromSupabase(state.currentWorkspaceId).catch(function () {});
+                pullWorkspaceFromSupabase(state.currentWorkspaceId, true).catch(function () {});
                 if (state.session) startAutoSyncLoop();
             }
 
